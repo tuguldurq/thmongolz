@@ -1,6 +1,6 @@
 # The Mongolz Multiplayer Platform
 
-Production-oriented Phase 1 foundation for an engine-agnostic multiplayer distribution and hosting
+Production-oriented Phase 2 backend for an engine-agnostic multiplayer distribution and hosting
 platform. The repository starts as a modular monolith for transactional platform services, with
 latency-sensitive multiplayer and untrusted game-server execution deliberately separated at the
 architecture boundary.
@@ -10,6 +10,21 @@ architecture boundary.
 Phase 1 is complete only when all commands in `npm run check` and the integration smoke test pass, and
 the deliverables in [PLAN.md](PLAN.md) are checked. The requirements baseline is
 [REQUIREMEND.md](REQUIREMEND.md).
+
+## Phase 2 status
+
+The core platform backend is complete. It includes:
+
+- email/password registration, Argon2id verification, rotating refresh tokens, profile management,
+  email verification/reset outbox records, and account deletion;
+- studio creation/invitations, tenant-scoped RBAC, and public catalog search;
+- game/version APIs, immutable package storage, manifest validation, package scanning, approval,
+  publication, rollback state, and version history;
+- resource-level platform, finance and support administration, suspension workflows, append-only
+  audit records, and 24-hour idempotency for sensitive transitions.
+
+Production startup requires `JWT_SECRET`, package scanner endpoint/token settings, and persistent
+package storage. The local profile uses a non-production ZIP preflight scanner.
 
 ### Deliverables
 
@@ -38,6 +53,8 @@ docker compose up --build
 - Readiness: `http://localhost:3000/api/v1/health/readiness`
 - OpenAPI UI: `http://localhost:3000/api/docs`
 - Metrics: `http://localhost:3000/metrics`
+- Registration: `POST http://localhost:3000/api/v1/auth/register`
+- Catalog: `GET http://localhost:3000/api/v1/catalog/games`
 
 For host-based development, run `docker compose up postgres redis`, then `npm run db:migrate:dev`
 and `npm run start:dev`. Secrets in `.env.example` are local-only development values and must be

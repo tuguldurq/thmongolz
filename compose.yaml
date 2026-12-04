@@ -11,6 +11,7 @@ services:
     environment:
       DATABASE_URL: postgresql://themongolz:${POSTGRES_PASSWORD:-themongolz-local}@postgres:5432/themongolz?schema=public
       REDIS_URL: redis://:${REDIS_PASSWORD:-themongolz-local}@redis:6379
+      PACKAGE_STORAGE_PATH: /var/lib/themongolz/packages
     ports:
       - '3000:3000'
     depends_on:
@@ -21,6 +22,8 @@ services:
     read_only: true
     tmpfs:
       - /tmp:size=64m
+    volumes:
+      - package_data:/var/lib/themongolz/packages
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -79,3 +82,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  package_data:

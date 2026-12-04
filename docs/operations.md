@@ -22,6 +22,13 @@ Traces propagate W3C trace context through queue and server callbacks. Metrics i
 count/duration, 4xx/5xx, throttling, database pool saturation, queue age, external server health,
 package validation, session allocation, and per-environment build version.
 
+Package publication in production requires a scanner service configured through
+`PACKAGE_SCANNER_ENDPOINT` and `PACKAGE_SCANNER_TOKEN`. The endpoint receives a multipart package,
+its SHA-256 value, and must return
+`{"status":"CLEAN"|"SUSPICIOUS"|"FAILED","details":{...}}`. `FAILED` and `SUSPICIOUS` packages never
+publish. Startup rejects production configuration without the scanner. Package files use the
+persistent `package_data` volume in Compose; managed object storage is the production scale-out path.
+
 Dashboards and alerts begin in staging and production for:
 
 - availability and synthetic health;

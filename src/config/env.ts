@@ -14,6 +14,13 @@ const schema = z.object({
   RATE_LIMIT_TTL_MS: z.coerce.number().int().positive().default(60_000),
   RATE_LIMIT_REQUESTS: z.coerce.number().int().positive().default(120),
   SESSION_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(900).default(300),
+  ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(300).max(3600).default(900),
+  REFRESH_TOKEN_TTL_SECONDS: z.coerce.number().int().min(3600).max(2_592_000).default(2_592_000),
+  JWT_SECRET: z.string().min(32).default('local-development-secret-change-me!'),
+  PACKAGE_STORAGE_PATH: z.string().min(1).default('/tmp/themongolz-packages'),
+  PACKAGE_MAX_SIZE_BYTES: z.coerce.number().int().min(1).max(1_073_741_824).default(104_857_600),
+  PACKAGE_SCANNER_ENDPOINT: z.url().optional(),
+  PACKAGE_SCANNER_TOKEN: z.string().min(16).optional(),
 });
 
 export type Environment = z.infer<typeof schema>;
@@ -22,6 +29,20 @@ export function validateEnvironment(input: Record<string, unknown>): Environment
   const result = schema.safeParse(input);
   if (!result.success) {
     throw new Error(`Invalid environment configuration: ${z.prettifyError(result.error)}`);
+  }
+  if (
+    result.data.NODE_ENV === 'production' &&
+    result.data.JWT_SECRET === 'local-development-secret-change-me!'
+  ) {
+    throw new Error('Invalid environment configuration: JWT_SECRET must be set in production');
+  }
+  if (
+    result.data.NODE_ENV === 'production' &&
+    (!result.data.PACKAGE_SCANNER_ENDPOINT || !result.data.PACKAGE_SCANNER_TOKEN)
+  ) {
+    throw new Error(
+      'Invalid environment configuration: package scanner endpoint and token are required in production',
+    );
   }
   return result.data;
 }

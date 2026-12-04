@@ -11,10 +11,20 @@ import { HealthController } from './health/health.controller';
 import { InfrastructureModule } from './infrastructure/infrastructure.module';
 import { RedisThrottlerStorage } from './infrastructure/redis-throttler.storage';
 import { MetricsController } from './observability/metrics.controller';
+import { AuthModule } from './auth/auth.module';
+import { StudioModule } from './studios/studio.module';
+import { PublishingModule } from './publishing/publishing.module';
+import { AdminModule } from './admin/admin.module';
+import { IdempotencyModule } from './common/idempotency/idempotency.module';
 
 @Module({
   imports: [
     InfrastructureModule,
+    AuthModule,
+    StudioModule,
+    PublishingModule,
+    AdminModule,
+    IdempotencyModule,
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,

@@ -32,6 +32,487 @@ paths:
                     redis: ok
       summary: Report service readiness
       tags: *a1
+  /api/v1/auth/register:
+    post:
+      operationId: AuthController_register_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterDto"
+      responses:
+        "201":
+          description: ""
+      tags: &a2
+        - Auth
+  /api/v1/auth/login:
+    post:
+      operationId: AuthController_login_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginDto"
+      responses:
+        "201":
+          description: ""
+      tags: *a2
+  /api/v1/auth/refresh:
+    post:
+      operationId: AuthController_refresh_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenDto"
+      responses:
+        "201":
+          description: ""
+      tags: *a2
+  /api/v1/auth/logout:
+    post:
+      operationId: AuthController_logout_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenDto"
+      responses:
+        "204":
+          description: ""
+      tags: *a2
+  /api/v1/auth/password-reset/request:
+    post:
+      operationId: AuthController_requestPasswordReset_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestPasswordResetDto"
+      responses:
+        "202":
+          description: ""
+      tags: *a2
+  /api/v1/auth/password-reset/confirm:
+    post:
+      operationId: AuthController_resetPassword_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordDto"
+      responses:
+        "204":
+          description: ""
+      tags: *a2
+  /api/v1/auth/email-verification/confirm:
+    post:
+      operationId: AuthController_verifyEmail_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyEmailDto"
+      responses:
+        "204":
+          description: ""
+      tags: *a2
+  /api/v1/auth/me:
+    get:
+      operationId: AuthController_me_v1
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      security:
+        - bearer: []
+      tags: *a2
+    patch:
+      operationId: AuthController_updateProfile_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileDto"
+      responses:
+        "200":
+          description: ""
+      security:
+        - bearer: []
+      tags: *a2
+    delete:
+      operationId: AuthController_deleteAccount_v1
+      parameters: []
+      responses:
+        "204":
+          description: ""
+      security:
+        - bearer: []
+      tags: *a2
+  /api/v1/studios:
+    post:
+      operationId: StudioController_create_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudioDto"
+      responses:
+        "201":
+          description: ""
+      security: &a3
+        - bearer: []
+      tags: &a4
+        - Studio
+    get:
+      operationId: StudioController_list_v1
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      security: *a3
+      tags: *a4
+  /api/v1/studios/{studioId}/invitations:
+    post:
+      operationId: StudioController_invite_v1
+      parameters:
+        - name: studioId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteMemberDto"
+      responses:
+        "201":
+          description: ""
+      security: *a3
+      tags: *a4
+  /api/v1/studios/invitations/accept:
+    post:
+      operationId: StudioController_accept_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptInvitationDto"
+      responses:
+        "201":
+          description: ""
+      security: *a3
+      tags: *a4
+  /api/v1/studios/{studioId}/members:
+    get:
+      operationId: StudioController_members_v1
+      parameters:
+        - name: studioId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a3
+      tags: *a4
+  /api/v1/studios/{studioId}/games:
+    post:
+      operationId: PublishingController_create_v1
+      parameters:
+        - name: studioId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGameDto"
+      responses:
+        "201":
+          description: ""
+      security: &a5
+        - bearer: []
+      tags: &a6
+        - Publishing
+    get:
+      operationId: PublishingController_list_v1
+      parameters:
+        - name: studioId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a5
+      tags: *a6
+  /api/v1/studios/{studioId}/games/{gameId}:
+    patch:
+      operationId: PublishingController_update_v1
+      parameters:
+        - name: studioId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGameDto"
+      responses:
+        "200":
+          description: ""
+      security: *a5
+      tags: *a6
+  /api/v1/studios/{studioId}/games/{gameId}/versions:
+    post:
+      operationId: PublishingController_upload_v1
+      parameters:
+        - name: studioId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - manifest
+                - package
+              properties:
+                manifest:
+                  type: string
+                  description: JSON encoded game package manifest
+                changelog:
+                  type: string
+                  maxLength: 4000
+                package:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: ""
+      security: *a5
+      tags: *a6
+    get:
+      operationId: PublishingController_versions_v1
+      parameters:
+        - name: studioId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      security: *a5
+      tags: *a6
+  /api/v1/studios/{studioId}/games/{gameId}/versions/{versionId}/submit:
+    post:
+      operationId: PublishingController_submit_v1
+      parameters:
+        - name: studioId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: versionId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      security: *a5
+      tags: *a6
+  /api/v1/studios/{studioId}/games/{gameId}/versions/{versionId}/publish:
+    post:
+      operationId: PublishingController_publish_v1
+      parameters:
+        - name: studioId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: versionId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      security: *a5
+      tags: *a6
+  /api/v1/catalog/games:
+    get:
+      operationId: CatalogController_list_v1
+      parameters:
+        - name: q
+          required: false
+          in: query
+          schema:
+            maxLength: 100
+            type: string
+        - name: category
+          required: false
+          in: query
+          schema:
+            maxLength: 64
+            type: string
+        - name: limit
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 20
+            allOf:
+              - $ref: "#/components/schemas/Object"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Catalog
+  /api/v1/admin/publishing/approvals:
+    get:
+      operationId: AdminController_pendingApprovals_v1
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      security: &a7
+        - bearer: []
+      tags: &a8
+        - Admin
+  /api/v1/admin/publishing/versions/{versionId}/review:
+    post:
+      operationId: AdminController_review_v1
+      parameters:
+        - name: versionId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewVersionDto"
+      responses:
+        "201":
+          description: ""
+      security: *a7
+      tags: *a8
+  /api/v1/admin/moderation/accounts/{accountId}/suspend:
+    post:
+      operationId: AdminController_suspendAccount_v1
+      parameters:
+        - name: accountId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModerateResourceDto"
+      responses:
+        "204":
+          description: ""
+      security: *a7
+      tags: *a8
+  /api/v1/admin/moderation/games/{gameId}/suspend:
+    post:
+      operationId: AdminController_suspendGame_v1
+      parameters:
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModerateResourceDto"
+      responses:
+        "204":
+          description: ""
+      security: *a7
+      tags: *a8
+  /api/v1/admin/finance/audit-events:
+    get:
+      operationId: AdminController_financeAudit_v1
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      security: *a7
+      tags: *a8
 info:
   title: The Mongolz Platform API
   description: Versioned APIs for identity, publishing, multiplayer, and operations.
@@ -46,4 +527,215 @@ components:
       scheme: bearer
       bearerFormat: JWT
       type: http
-  schemas: {}
+  schemas:
+    RegisterDto:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        username:
+          type: string
+          minLength: 3
+          maxLength: 32
+          pattern: ^[a-zA-Z0-9_.-]+$
+        displayName:
+          type: string
+          minLength: 2
+          maxLength: 80
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+      required:
+        - email
+        - username
+        - displayName
+        - password
+    LoginDto:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          maxLength: 128
+          format: password
+      required:
+        - email
+        - password
+    RefreshTokenDto:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          minLength: 32
+          maxLength: 512
+      required:
+        - refreshToken
+    RequestPasswordResetDto:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+        - email
+    ResetPasswordDto:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 32
+          maxLength: 512
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+          format: password
+      required:
+        - token
+        - password
+    VerifyEmailDto:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 32
+          maxLength: 512
+      required:
+        - token
+    UpdateProfileDto:
+      type: object
+      properties:
+        displayName:
+          type: string
+          minLength: 2
+          maxLength: 80
+        username:
+          type: string
+          minLength: 3
+          maxLength: 32
+        avatarUrl:
+          type: string
+          format: uri
+          maxLength: 2048
+    CreateStudioDto:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        slug:
+          type: string
+          minLength: 3
+          maxLength: 48
+          pattern: ^[a-z0-9-]+$
+      required:
+        - name
+        - slug
+    InviteMemberDto:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+            - ADMIN
+            - DEVELOPER
+            - VIEWER
+      required:
+        - email
+        - role
+    AcceptInvitationDto:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 32
+          maxLength: 512
+      required:
+        - token
+    CreateGameDto:
+      type: object
+      properties:
+        slug:
+          type: string
+          minLength: 3
+          maxLength: 48
+          pattern: ^[a-z0-9-]+$
+        title:
+          type: string
+          minLength: 2
+          maxLength: 120
+        description:
+          type: string
+          minLength: 20
+          maxLength: 2000
+        serverMode:
+          type: string
+          enum:
+            - PLATFORM_HOSTED
+            - EXTERNAL
+        category:
+          type: string
+          maxLength: 64
+        tags:
+          maxItems: 20
+          type: array
+          items:
+            type: string
+      required:
+        - slug
+        - title
+        - description
+        - serverMode
+    UpdateGameDto:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 2
+          maxLength: 120
+        description:
+          type: string
+          minLength: 20
+          maxLength: 2000
+        category:
+          type: string
+          maxLength: 64
+        tags:
+          maxItems: 20
+          type: array
+          items:
+            type: string
+    Object:
+      type: object
+      properties: {}
+    ReviewVersionDto:
+      type: object
+      properties:
+        decision:
+          type: string
+          enum:
+            - APPROVED
+            - REJECTED
+        note:
+          type: string
+          maxLength: 2000
+      required:
+        - decision
+        - note
+    ModerateResourceDto:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 2000
+      required:
+        - reason

@@ -1,4 +1,4 @@
-# Requirement traceability and Phase 1 acceptance matrix
+# Requirement traceability and phased acceptance matrix
 
 Requirement IDs originate in [REQUIREMEND.md](../REQUIREMEND.md). Phase numbers refer to
 [PLAN.md](../PLAN.md). Every row names a verification type and a measurable acceptance target.

@@ -97,27 +97,44 @@ Month 2–3
 
 Tasks:
 
-- User registration and authentication.
-- User profiles and developer accounts.
-- Role-based access control.
-- Game registration and management.
-- Game version management.
-- Game package upload and storage.
-- Malware and suspicious-file scanning for uploaded packages.
-- Game publishing and approval workflow.
-- Moderation, game suspension and account suspension workflows.
-- Public game catalog and search.
-- Developer dashboard APIs.
-- Platform, finance and support administrator APIs with resource-level authorization.
-- Immutable audit records for sensitive administrative operations.
-- Browser compatibility and accessibility baselines for player and developer interfaces.
+- [x] User registration and authentication — [identity service](src/auth/identity.service.ts).
+- [x] User profiles and developer accounts — [profile API](src/auth/auth.controller.ts) and
+      [studio service](src/studios/studio.service.ts).
+- [x] Role-based access control — [studio access](src/studios/studio-access.service.ts) and
+      [authentication guard](src/auth/auth.guard.ts).
+- [x] Game registration and management — [publishing service](src/publishing/publishing.service.ts).
+- [x] Game version management — [publishing service](src/publishing/publishing.service.ts).
+- [x] Game package upload and storage — [package storage](src/publishing/package-storage.service.ts).
+- [x] Malware and suspicious-file scanning integration for uploaded packages —
+      [package scanner](src/publishing/package-scanner.service.ts) and
+      [scanner operations](docs/operations.md).
+- [x] Game publishing and approval workflow —
+      [publishing workflow](src/publishing/publishing.service.ts) and
+      [approval workflow](src/admin/admin.service.ts).
+- [x] Moderation, game suspension and account suspension workflows —
+      [moderation service](src/admin/admin.service.ts).
+- [x] Public game catalog and search — [publishing service](src/publishing/publishing.service.ts).
+- [x] Developer dashboard APIs — [studio API](src/studios/studio.controller.ts) and
+      [publishing API](src/publishing/publishing.controller.ts).
+- [x] Platform, finance and support administrator APIs with resource-level authorization —
+      [administrator API](src/admin/admin.controller.ts).
+- [x] Immutable audit records for sensitive administrative operations —
+      [audit service](src/common/audit/audit.service.ts) and
+      [database constraints](prisma/migrations/202612050001_phase1_foundation/migration.sql).
+- [x] Browser compatibility and accessibility baselines — [docs/accessibility.md](docs/accessibility.md).
 
 **Deliverables:**
 
-- Working backend.
-- Developer portal APIs.
-- Game publishing functionality.
-- Game catalog.
+- [x] Working backend.
+- [x] Developer portal APIs.
+- [x] Game publishing functionality.
+- [x] Game catalog.
+
+Phase 2 verification completed 2026-12-05: formatting, lint, strict type checks, 14 focused/unit
+tests, three forward migrations plus idempotent reruns, production build/OpenAPI generation, container
+rebuild/readiness, and a live registration → studio → package scan → review → publication → catalog
+workflow passed. Publication replay with the same idempotency key returned the original response.
+Production requires a managed package scanner endpoint/token and a persistent package storage volume.
 
 ## **Phase 3 — Multiplayer infrastructure**
 

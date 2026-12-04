@@ -19,6 +19,23 @@ describe('environment validation', () => {
       SESSION_TOKEN_TTL_SECONDS: 300,
     });
   });
+
+  it('requires production secrets and package scanner configuration', () => {
+    expect(() =>
+      validateEnvironment({
+        ...valid,
+        NODE_ENV: 'production',
+      }),
+    ).toThrow('JWT_SECRET must be set in production');
+
+    expect(() =>
+      validateEnvironment({
+        ...valid,
+        NODE_ENV: 'production',
+        JWT_SECRET: 'a-production-secret-that-is-at-least-32-characters',
+      }),
+    ).toThrow('package scanner endpoint and token are required in production');
+  });
 });
 
 describe('HealthController', () => {

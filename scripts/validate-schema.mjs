@@ -24,9 +24,11 @@ if (migrationDirectories.length === 0) {
 
 for (const directory of migrationDirectories) {
   const sql = await readFile(join(migrationsRoot.pathname, directory, 'migration.sql'), 'utf8');
-  for (const marker of expected) {
-    if (!sql.includes(marker)) {
-      throw new Error(`Foundation migration is missing required marker: ${marker}`);
+  if (directory === migrationDirectories[0]) {
+    for (const marker of expected) {
+      if (!sql.includes(marker)) {
+        throw new Error(`Foundation migration is missing required marker: ${marker}`);
+      }
     }
   }
   if (/\b(DROP|TRUNCATE)\s+(TABLE|DATABASE|SCHEMA)\b/i.test(sql)) {
