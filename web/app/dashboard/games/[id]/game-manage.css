@@ -1,0 +1,53 @@
+.game-form {
+  max-width: 780px;
+  padding: 1.5rem;
+}
+.version-timeline {
+  display: grid;
+  gap: 0.8rem;
+}
+.version-row {
+  align-items: center;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 105px 1fr auto auto;
+  padding: 1rem;
+}
+.version-state {
+  align-items: center;
+  display: flex;
+  gap: 0.45rem;
+}
+.version-state svg {
+  color: var(--acid);
+}
+.version-row > div:nth-child(2) strong,
+.version-row > div:nth-child(2) span {
+  display: block;
+}
+.version-row > div:nth-child(2) span {
+  color: var(--muted);
+  font-size: 0.7rem;
+  margin-top: 0.3rem;
+}
+.version-row > div:nth-child(3) {
+  display: flex;
+  gap: 0.35rem;
+}
+.version-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+.large-dialog {
+  max-height: 90vh;
+  max-width: 700px;
+  overflow: auto;
+}
+@media (max-width: 900px) {
+  .version-row {
+    grid-template-columns: 1fr;
+  }
+  .version-actions {
+    flex-wrap: wrap;
+  }
+}

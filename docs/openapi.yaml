@@ -431,8 +431,21 @@ paths:
       responses:
         "200":
           description: ""
-      tags:
+      tags: &a7
         - Catalog
+  /api/v1/catalog/games/{gameId}:
+    get:
+      operationId: CatalogController_detail_v1
+      parameters:
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags: *a7
   /api/v1/admin/publishing/approvals:
     get:
       operationId: AdminController_pendingApprovals_v1
@@ -440,9 +453,9 @@ paths:
       responses:
         "200":
           description: ""
-      security: &a7
+      security: &a8
         - bearer: []
-      tags: &a8
+      tags: &a9
         - Admin
   /api/v1/admin/publishing/versions/{versionId}/review:
     post:
@@ -462,8 +475,8 @@ paths:
       responses:
         "201":
           description: ""
-      security: *a7
-      tags: *a8
+      security: *a8
+      tags: *a9
   /api/v1/admin/moderation/accounts/{accountId}/suspend:
     post:
       operationId: AdminController_suspendAccount_v1
@@ -482,8 +495,8 @@ paths:
       responses:
         "204":
           description: ""
-      security: *a7
-      tags: *a8
+      security: *a8
+      tags: *a9
   /api/v1/admin/moderation/games/{gameId}/suspend:
     post:
       operationId: AdminController_suspendGame_v1
@@ -502,8 +515,8 @@ paths:
       responses:
         "204":
           description: ""
-      security: *a7
-      tags: *a8
+      security: *a8
+      tags: *a9
   /api/v1/admin/finance/audit-events:
     get:
       operationId: AdminController_financeAudit_v1
@@ -511,8 +524,8 @@ paths:
       responses:
         "200":
           description: ""
-      security: *a7
-      tags: *a8
+      security: *a8
+      tags: *a9
 info:
   title: The Mongolz Platform API
   description: Versioned APIs for identity, publishing, multiplayer, and operations.

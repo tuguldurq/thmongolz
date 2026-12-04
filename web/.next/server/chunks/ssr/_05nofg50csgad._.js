@@ -1,0 +1,3 @@
+module.exports=[(()=>{"use strict";return[46927,a=>{var b=a.i(7997),c=a.i(88791);a.s(["default",0,function({children:a}){return(0,b.jsx)(c.DashboardShell,{children:a})},"metadata",0,{title:"Dashboard",robots:{index:!1,follow:!1}}])},74844,a=>{let b=(0,a.i(11857).registerClientReference)(function(){throw Error("Attempted to call DashboardShell() from the server but DashboardShell is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/components/dashboard-shell.tsx","DashboardShell");a.s(["DashboardShell",0,b])},88791,a=>{var b=a.i(74844);a.n(b)}]})(),22882,function(a){a.n(a.i(46927))}];
+
+//# sourceMappingURL=_05nofg50csgad._.js.map

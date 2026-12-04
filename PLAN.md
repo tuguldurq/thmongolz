@@ -129,12 +129,33 @@ Tasks:
 - [x] Developer portal APIs.
 - [x] Game publishing functionality.
 - [x] Game catalog.
+- [x] Production frontend — [web application](web) and [frontend architecture](docs/frontend.md).
+- [x] Requirement mapping and acceptance evidence —
+      [requirements baseline](REQUIREMEND.md) and [traceability matrix](docs/traceability.md).
 
-Phase 2 verification completed 2026-12-05: formatting, lint, strict type checks, 14 focused/unit
+### Phase 2 frontend acceptance scope
+
+- [x] Responsive dark player catalog and published-game detail — `FR-086`, `FR-087`, `NFR-005`.
+- [x] Registration, authentication, profile, recovery and email verification UI —
+      `FR-001`, `FR-003`–`FR-005`.
+- [x] Studio, team invitation and RBAC-aware developer workspace — `FR-006`, `FR-009`, `FR-010`.
+- [x] Game registration, metadata, package upload, versions and publication controls —
+      `FR-011`–`FR-016`, `FR-018`–`FR-022`.
+- [x] Platform, finance and support administration interface — `FR-140`–`FR-148`.
+- [x] HTTP-only sessions, automatic refresh, CSP and tenant-scoped API proxying —
+      `NFR-023`–`NFR-027`, `BR-010`.
+- [x] Independent production image, Compose health checks and CI/release gates — `NFR-039`,
+      `NFR-041`, `NFR-042`.
+
+Phase 2 verification completed 2026-12-05: formatting, lint, strict type checks, 17 focused/unit
 tests, three forward migrations plus idempotent reruns, production build/OpenAPI generation, container
 rebuild/readiness, and a live registration → studio → package scan → review → publication → catalog
 workflow passed. Publication replay with the same idempotency key returned the original response.
 Production requires a managed package scanner endpoint/token and a persistent package storage volume.
+The Phase 2 frontend is implemented in [web/](web) with public catalog, authentication, developer
+workspaces, package publishing controls, administration review, HTTP-only session cookies, automatic
+refresh, independent Docker deployment, and the architecture documented in
+[docs/frontend.md](docs/frontend.md).
 
 ## **Phase 3 — Multiplayer infrastructure**
 

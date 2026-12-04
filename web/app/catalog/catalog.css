@@ -1,0 +1,47 @@
+.catalog-page h1 {
+  font-size: clamp(3rem, 7vw, 5.8rem);
+  line-height: 0.94;
+  margin: 0.8rem 0 2rem;
+}
+.catalog-page h1 span {
+  color: var(--acid);
+}
+.catalog-heading {
+  align-items: end;
+  display: flex;
+  gap: 2rem;
+  justify-content: space-between;
+}
+.search-box {
+  align-items: center;
+  background: #0d1017;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  display: flex;
+  margin-bottom: 2rem;
+  padding-left: 1rem;
+  width: min(430px, 100%);
+}
+.search-box svg {
+  color: var(--muted);
+  flex: 0 0 auto;
+}
+.search-box input {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.results-count {
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+}
+@media (max-width: 760px) {
+  .catalog-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0;
+  }
+  .search-box {
+    margin-bottom: 1.5rem;
+  }
+}

@@ -1,0 +1,3 @@
+(()=>{"use strict";module.exports=[53250,a=>{a.s(["U",0,function(a){return JSON.stringify(a)},"k",0,async function(a,b={}){let c=await fetch(`/api/backend/${a.replace(/^\//,"")}`,{...b,headers:{...b.body instanceof FormData?{}:{"Content-Type":"application/json"},...b.headers},cache:"no-store"});if(!c.ok)throw Error((await c.json().catch(()=>({status:c.status,code:"REQUEST_FAILED",detail:"The request could not be completed",traceId:""}))).detail||"The request could not be completed");if(204!==c.status)return await c.json()}])},15618,a=>{let b=(0,a.i(70106).f)("Plus",[["path",{d:"M5 12h14",key:"1ays0h"}],["path",{d:"M12 5v14",key:"s699le"}]]);a.s(["f",0,b],15618)}];})()
+
+//# sourceMappingURL=_04s5pxs8kgp16._.js.map

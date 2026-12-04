@@ -1,0 +1,111 @@
+.game-card {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+.game-card:hover {
+  border-color: rgba(199, 255, 74, 0.38);
+  transform: translateY(-4px);
+}
+.game-art {
+  height: 210px;
+  overflow: hidden;
+  position: relative;
+}
+.game-art.lime {
+  background: radial-gradient(circle at 70% 35%, #d4ff77, #243012 42%, #0b1008 75%);
+}
+.game-art.violet {
+  background: radial-gradient(circle at 30% 35%, #8e73ff, #22194a 43%, #0b0a16 75%);
+}
+.game-art.orange {
+  background: radial-gradient(circle at 65% 35%, #ff9d5f, #4b2817 43%, #110b08 75%);
+}
+.game-art.blue {
+  background: radial-gradient(circle at 45% 35%, #56c6e8, #123242 43%, #071016 75%);
+}
+.art-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 26px 26px;
+  inset: 0;
+  position: absolute;
+  transform: perspective(500px) rotateX(55deg) scale(1.5);
+}
+.game-monogram {
+  bottom: -2rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11rem;
+  font-weight: 700;
+  left: 1rem;
+  line-height: 1;
+  position: absolute;
+  text-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+.game-art .status {
+  position: absolute;
+  right: 0.8rem;
+  top: 0.8rem;
+}
+.game-body {
+  padding: 1.25rem;
+}
+.game-title-row {
+  align-items: start;
+  display: flex;
+  justify-content: space-between;
+}
+.game-title-row h3 {
+  font-size: 1.35rem;
+  margin: 0.25rem 0 0.75rem;
+}
+.game-body p {
+  color: var(--muted);
+  display: -webkit-box;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  min-height: 2.7rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.game-meta {
+  border-top: 1px solid var(--line);
+  color: #b4bac6;
+  display: flex;
+  font-size: 0.75rem;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+.game-meta span {
+  align-items: center;
+  display: flex;
+  gap: 0.35rem;
+}
+.site-footer {
+  border-top: 1px solid var(--line);
+  margin-top: 4rem;
+  padding: 2rem 0;
+}
+.footer-inner {
+  align-items: center;
+  display: flex;
+  gap: 2rem;
+  justify-content: space-between;
+}
+.footer-inner p {
+  font-size: 0.84rem;
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .footer-inner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+}

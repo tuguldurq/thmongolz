@@ -25,7 +25,10 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:migrate:dev": "node scripts/migrate.mjs",
     "openapi:generate": "node scripts/generate-openapi.mjs",
-    "check": "npm run format && npm run lint && npm run typecheck && npm run test && npm run db:validate"
+    "check": "npm run format && npm run lint && npm run typecheck && npm run test && npm run db:validate",
+    "web:dev": "npm --prefix web run dev",
+    "web:check": "npm --prefix web run check",
+    "web:build": "npm --prefix web run build"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.6",

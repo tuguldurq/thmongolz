@@ -329,6 +329,28 @@ export class PublishingService {
     };
   }
 
+  async catalogGame(gameId: string): Promise<unknown> {
+    const result = await this.database.query<
+      GameRow & { version: string | null; manifest: PackageManifest | null }
+    >(
+      `SELECT g.*, gv.version, gv.manifest
+       FROM games g
+       LEFT JOIN game_versions gv ON gv.id = g.published_version_id
+       WHERE g.id = $1 AND g.status = 'PUBLISHED'`,
+      [gameId],
+    );
+    const row = result.rows[0];
+    if (!row) {
+      throw new NotFoundException('Published game not found');
+    }
+    return {
+      ...this.publicCatalogGame(row),
+      publishedVersion: row.version
+        ? { version: row.version, platforms: row.manifest?.platforms ?? [] }
+        : null,
+    };
+  }
+
   private validateManifest(raw: string, gameId: string): PackageManifest {
     try {
       const manifest = parsePackageManifest(raw);

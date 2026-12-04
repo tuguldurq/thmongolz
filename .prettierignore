@@ -3,3 +3,5 @@ dist
 coverage
 package-lock.json
 docs/openapi.yaml
+web/.next
+web/coverage

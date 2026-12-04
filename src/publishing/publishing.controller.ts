@@ -140,4 +140,9 @@ export class CatalogController {
   list(@Query() query: CatalogQueryDto): Promise<unknown> {
     return this.publishing.catalog(query);
   }
+
+  @Get(':gameId')
+  detail(@Param('gameId', ParseUUIDPipe) gameId: string): Promise<unknown> {
+    return this.publishing.catalogGame(gameId);
+  }
 }

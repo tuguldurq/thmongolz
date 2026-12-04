@@ -1,0 +1,210 @@
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: 245px 1fr;
+  min-height: calc(100vh - 75px);
+}
+.dashboard-sidebar {
+  background: rgba(12, 15, 22, 0.92);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem 1rem;
+}
+.sidebar-label {
+  color: #626a79;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 0 0.75rem 0.8rem;
+}
+.dashboard-sidebar nav {
+  display: grid;
+  gap: 0.3rem;
+}
+.dashboard-sidebar nav a {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #9098a8;
+  display: flex;
+  font-size: 0.85rem;
+  font-weight: 600;
+  gap: 0.7rem;
+  padding: 0.72rem 0.75rem;
+}
+.dashboard-sidebar nav a svg {
+  height: 17px;
+  width: 17px;
+}
+.dashboard-sidebar nav a:hover,
+.dashboard-sidebar nav a.active {
+  background: rgba(199, 255, 74, 0.07);
+  border-color: rgba(199, 255, 74, 0.13);
+  color: var(--acid);
+}
+.sidebar-account {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: 34px 1fr auto auto;
+  margin-top: auto;
+  padding: 1.2rem 0.35rem 0;
+}
+.sidebar-account .avatar {
+  align-items: center;
+  background: var(--violet);
+  border-radius: 9px;
+  display: flex;
+  font-weight: 700;
+  height: 34px;
+  justify-content: center;
+}
+.sidebar-account strong,
+.sidebar-account span {
+  display: block;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-account strong {
+  font-size: 0.77rem;
+}
+.sidebar-account span {
+  color: var(--muted);
+  font-size: 0.65rem;
+  margin-top: 0.15rem;
+}
+.sidebar-account a,
+.sidebar-account button {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  padding: 0.15rem;
+}
+.dashboard-main {
+  min-width: 0;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+.dashboard-title {
+  align-items: end;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+.dashboard-title h1 {
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  margin: 0.35rem 0 0;
+}
+.dashboard-title p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0.55rem 0 0;
+}
+.stat-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, 1fr);
+}
+.stat-card {
+  padding: 1.15rem;
+}
+.stat-card span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.stat-card strong {
+  display: block;
+  font-size: 2rem;
+  margin: 0.55rem 0 0.2rem;
+}
+.stat-card small {
+  color: var(--success);
+  font-size: 0.68rem;
+}
+.table-panel {
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+.data-table {
+  border-collapse: collapse;
+  min-width: 650px;
+  width: 100%;
+}
+.data-table th,
+.data-table td {
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+  padding: 0.9rem 1rem;
+  text-align: left;
+}
+.data-table th {
+  color: var(--muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.data-table tr:last-child td {
+  border-bottom: 0;
+}
+.data-table td strong {
+  display: block;
+}
+.data-table td span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.dashboard-section-title {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2.2rem;
+}
+.dashboard-section-title h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0;
+}
+@media (max-width: 900px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-sidebar {
+    border-bottom: 1px solid var(--line);
+    border-right: 0;
+    position: static;
+  }
+  .dashboard-sidebar nav {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .sidebar-account {
+    display: none;
+  }
+  .dashboard-sidebar nav a {
+    justify-content: center;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .dashboard-main {
+    padding: 1.25rem;
+  }
+  .dashboard-sidebar nav a {
+    font-size: 0;
+    gap: 0;
+  }
+  .dashboard-sidebar nav a svg {
+    height: 20px;
+    width: 20px;
+  }
+  .dashboard-title {
+    align-items: start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+}

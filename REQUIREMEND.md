@@ -459,6 +459,23 @@ These rules govern how the functional modules interact.
 | BR-014 | Hosting resource usage must be recorded for billing and reporting.                             |
 | BR-015 | Platform administrators can override game publication and operational status.                  |
 
+## **Implementation evidence: Phase 2 frontend**
+
+This table records the frontend evidence for the production requirements above. API and database
+implementation details are tracked separately in [docs/traceability.md](docs/traceability.md).
+
+| Requirement(s)                | Phase 2 frontend evidence                                                                                                                     | Acceptance status                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| FR-001, FR-003–FR-005         | Registration, sign-in, password reset, email verification and profile pages in [web/app](web/app)                                             | Implemented; HTTP-only session cookies and backend validation                    |
+| FR-006, FR-009, FR-010        | RBAC-aware studio workspace, membership display and team invitation UI in [web/app/dashboard/studios](web/app/dashboard/studios)              | Implemented; cross-tenant authorization remains enforced by the API              |
+| FR-011–FR-016, FR-018–FR-022  | Game registration, metadata, ZIP upload, scan state, version submission and publication in [web/app/dashboard/games](web/app/dashboard/games) | Implemented; package must be clean and approved before publication               |
+| FR-086–FR-087                 | Public catalog, search and published-game detail in [web/app/catalog](web/app/catalog) and [web/app/games](web/app/games)                     | Implemented; draft and suspended games are excluded by the catalog API           |
+| FR-140–FR-148                 | Publishing review, moderation controls and finance audit in [web/app/dashboard/admin](web/app/dashboard/admin)                                | Implemented for Phase 2 platform/support/finance administration                  |
+| NFR-005                       | Server-rendered catalog and search backed by indexed PostgreSQL queries                                                                       | Implemented; load target remains a Phase 7 measured gate                         |
+| NFR-023–NFR-027               | HTTP-only sessions, automatic refresh, CSP/security headers and same-origin proxy in [web/lib/session.ts](web/lib/session.ts)                 | Implemented; TLS is required at the production edge                              |
+| NFR-039, NFR-041, NFR-042     | Frontend setup and operations in [docs/frontend.md](docs/frontend.md), with unit tests, production build and CI/release jobs                  | Implemented; CI checks and independently deployable `api`/`web` images           |
+| BR-001–BR-003, BR-010, BR-015 | Authorized tenant UI, scan/approval publication gates and audited administrative actions                                                      | Implemented; business rules are enforced server-side, not trusted to the browser |
+
 # **6. Initial release scope**
 
 Not every requirement needs to be implemented before the first public release. The following release strategy reduces development risk.

@@ -53,12 +53,27 @@ docker compose up --build
 - Readiness: `http://localhost:3000/api/v1/health/readiness`
 - OpenAPI UI: `http://localhost:3000/api/docs`
 - Metrics: `http://localhost:3000/metrics`
+- Frontend: `http://localhost:3001`
 - Registration: `POST http://localhost:3000/api/v1/auth/register`
 - Catalog: `GET http://localhost:3000/api/v1/catalog/games`
 
 For host-based development, run `docker compose up postgres redis`, then `npm run db:migrate:dev`
 and `npm run start:dev`. Secrets in `.env.example` are local-only development values and must be
 replaced by a managed secret store outside development.
+
+For independent frontend development, copy `web/.env.example` to `web/.env.local`, start the API on
+port 3000, and run `npm run web:dev`. Browser traffic uses Next.js server routes so tokens remain in
+HTTP-only cookies; the browser never stores bearer or refresh tokens in local storage.
+
+The Phase 2 frontend includes:
+
+- a responsive, dark player catalog with searchable discovery and published-game detail pages;
+- sign-in, registration, profile management, and automatic token refresh;
+- developer workspaces for studios, game registration, package upload, scanning verdicts, version
+  submission, and publication;
+- an administration queue for approval/rejection decisions;
+- server-side API proxying, hardened security headers, noindex protected pages, a standalone image,
+  health checks, and an independently deployable Next.js runtime.
 
 ## Quality gates
 

@@ -1,0 +1,3 @@
+(()=>{"use strict";module.exports=[53250,a=>{a.s(["U",0,function(a){return JSON.stringify(a)},"k",0,async function(a,b={}){let c=await fetch(`/api/backend/${a.replace(/^\//,"")}`,{...b,headers:{...b.body instanceof FormData?{}:{"Content-Type":"application/json"},...b.headers},cache:"no-store"});if(!c.ok)throw Error((await c.json().catch(()=>({status:c.status,code:"REQUEST_FAILED",detail:"The request could not be completed",traceId:""}))).detail||"The request could not be completed");if(204!==c.status)return await c.json()}])},210,a=>{let b=(0,a.i(70106).f)("ArrowLeft",[["path",{d:"m12 19-7-7 7-7",key:"1l729n"}],["path",{d:"M19 12H5",key:"x3x0zl"}]]);a.s(["f",0,b],210)}];})()
+
+//# sourceMappingURL=_17ckmtgd-svin._.js.map
