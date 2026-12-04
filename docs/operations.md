@@ -1,0 +1,64 @@
+# Phase 1 operations baseline
+
+## Local and environment configuration
+
+Use `.env` only for development. Staging and production secrets come from the platform secret
+manager and workload identity. Startup fails on missing or invalid configuration. Rotation does not
+require image rebuilds.
+
+Required production configuration:
+
+- `DATABASE_URL`, `REDIS_URL`;
+- public base URL and approved CORS origins;
+- signing/encryption key references;
+- OpenTelemetry endpoint and environment;
+- rate-limit policy and session-token TTL (maximum 900 seconds).
+
+## Signals and service levels
+
+Structured JSON logs contain request ID, method/route, status, duration and low-cardinality resource
+IDs. They never contain tokens, passwords, package contents, player chat, card data, or raw IP.
+Traces propagate W3C trace context through queue and server callbacks. Metrics include request
+count/duration, 4xx/5xx, throttling, database pool saturation, queue age, external server health,
+package validation, session allocation, and per-environment build version.
+
+Dashboards and alerts begin in staging and production for:
+
+- availability and synthetic health;
+- 5xx, latency, database connections and readiness;
+- sustained throttling or dependency saturation;
+- failed migrations and scanner/queue backlog;
+- game or server failure isolated from control-plane impact;
+- backup/WAL failure and restoration schedule;
+- audit export or sensitive-operation anomaly.
+
+## Deployment
+
+1. CI validates and scans the immutable candidate.
+2. Deploy migration in expand-compatible form with migration actor credentials.
+3. Deploy canary application; check health, error, and latency signals.
+4. Increase traffic gradually; auto-roll back on agreed SLO breach.
+5. Validate game-independent smoke and database checks.
+6. Release the workload image and SBOM/provenance reference.
+
+The release workflow publishes an image. A platform-specific Kubernetes/managed-service manifest will
+be introduced in Phase 5 after the hosting provider and region are approved; production deployment
+remains blocked on such manifests and environment secrets, rather than silently deploying to an
+unreviewed target.
+
+## Backup and recovery
+
+- Managed PostgreSQL: encrypted daily full backup, continuous PITR/WAL, cross-region protected copy.
+- Target RPO ≤ 15 minutes; target RTO ≤ 4 hours.
+- Object storage: versioning, immutability for published packages, lifecycle and cross-region copy.
+- Backup jobs are monitored and quarterly restore exercises use an isolated recovery account.
+- Credentials and configuration have recoverable, separately encrypted exports/definitions.
+- Regional incident: stop writes if consistency is uncertain, recover primary data, deploy a new
+  region, validate traces, then redirect traffic.
+
+## Incident response
+
+Severity, incident commander, communications, evidence preservation, customer/developer updates,
+regulatory analysis, root cause, and corrective action owners are documented before beta. Security
+incidents immediately revoke affected signing/server credentials, quarantine game workloads, and
+preserve audit/scan/orchestrator evidence. Never delete evidence to restore availability.

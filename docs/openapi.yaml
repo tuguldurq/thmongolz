@@ -1,0 +1,49 @@
+openapi: 3.0.0
+paths:
+  /api/v1/health/liveness:
+    get:
+      operationId: HealthController_liveness
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                example:
+                  status: ok
+      summary: Report process liveness
+      tags: &a1
+        - Operations
+  /api/v1/health/readiness:
+    get:
+      operationId: HealthController_readiness
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                example:
+                  status: ready
+                  checks:
+                    database: ok
+                    redis: ok
+      summary: Report service readiness
+      tags: *a1
+info:
+  title: The Mongolz Platform API
+  description: Versioned APIs for identity, publishing, multiplayer, and operations.
+  version: 1.0.0
+  contact: {}
+tags: []
+servers:
+  - url: /api
+components:
+  securitySchemes:
+    bearer:
+      scheme: bearer
+      bearerFormat: JWT
+      type: http
+  schemas: {}

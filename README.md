@@ -1,0 +1,68 @@
+# The Mongolz Multiplayer Platform
+
+Production-oriented Phase 1 foundation for an engine-agnostic multiplayer distribution and hosting
+platform. The repository starts as a modular monolith for transactional platform services, with
+latency-sensitive multiplayer and untrusted game-server execution deliberately separated at the
+architecture boundary.
+
+## Phase 1 status
+
+Phase 1 is complete only when all commands in `npm run check` and the integration smoke test pass, and
+the deliverables in [PLAN.md](PLAN.md) are checked. The requirements baseline is
+[REQUIREMEND.md](REQUIREMEND.md).
+
+### Deliverables
+
+| Artifact                                                               | Requirement links                                                              |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [Architecture](docs/architecture.md)                                   | NFR-009, NFR-013, NFR-021, NFR-036, NFR-040, NFR-044                           |
+| [Database design](docs/database.md)                                    | FR-001–FR-020, FR-060, FR-074–FR-084, BR-001, BR-010, BR-012, NFR-007, NFR-026 |
+| [API standard](docs/api-standards.md) and [OpenAPI](docs/openapi.yaml) | FR-033–FR-048, NFR-001, NFR-037–NFR-039, BR-008, BR-009                        |
+| [Threat model](docs/threat-model.md)                                   | FR-021, FR-031, FR-061, FR-082, NFR-023–NFR-035, BR-009, BR-010                |
+| [Isolation design](docs/game-server-isolation.md)                      | FR-053, FR-074–FR-085, NFR-021, NFR-028, NFR-031, NFR-035                      |
+| [Traceability matrix](docs/traceability.md)                            | All FR-001–FR-148, NFR-001–NFR-051, BR-001–BR-015                              |
+| [Compliance and retention](docs/compliance-retention.md)               | NFR-034, NFR-045–NFR-051, FR-008, FR-138, FR-139                               |
+| [Operations](docs/operations.md)                                       | NFR-014–NFR-022, NFR-040–NFR-043                                               |
+
+## Quick start
+
+Prerequisites: Node.js 24, npm 11, and Docker Desktop.
+
+```bash
+cp .env.example .env
+npm ci
+docker compose up --build
+```
+
+- Liveness: `http://localhost:3000/api/v1/health/liveness`
+- Readiness: `http://localhost:3000/api/v1/health/readiness`
+- OpenAPI UI: `http://localhost:3000/api/docs`
+- Metrics: `http://localhost:3000/metrics`
+
+For host-based development, run `docker compose up postgres redis`, then `npm run db:migrate:dev`
+and `npm run start:dev`. Secrets in `.env.example` are local-only development values and must be
+replaced by a managed secret store outside development.
+
+## Quality gates
+
+```bash
+npm run check
+docker compose config
+docker build .
+```
+
+CI runs formatting, linting, strict type checks, schema validation, migrations, unit/integration
+tests, coverage, OpenAPI drift checks, dependency audit, SBOM generation, and image scanning. Releases
+publish a provenance- and SBOM-enabled image only from semantic-version tags through the protected
+`production` GitHub environment.
+
+## Architecture boundary
+
+The initial runtime owns identity, studio, publishing, catalog, billing, and administration contracts.
+A separate WebSocket/matchmaking runtime is planned at the latency boundary. Player and server tokens
+are separate capabilities with short lifetimes, audience restrictions, and game/region/session
+claims; neither token authorizes tenant administration. Third-party game servers always run outside
+the platform control plane in separately isolated execution pools.
+
+See [architecture](docs/architecture.md) for deployment topology, failure boundaries, and Phase 1
+ADRs.
