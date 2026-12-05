@@ -56,6 +56,8 @@ docker compose up --build
 - Frontend: `http://localhost:3001`
 - Registration: `POST http://localhost:3000/api/v1/auth/register`
 - Catalog: `GET http://localhost:3000/api/v1/catalog/games`
+- Multiplayer lobbies: `POST http://localhost:3000/api/v1/lobbies`
+- Real-time WebSocket: `ws://localhost:3000/api/v1/realtime`
 
 For host-based development, run `docker compose up postgres redis`, then `npm run db:migrate:dev`
 and `npm run start:dev`. Secrets in `.env.example` are local-only development values and must be

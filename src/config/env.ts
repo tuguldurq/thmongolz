@@ -21,6 +21,8 @@ const schema = z.object({
   PACKAGE_MAX_SIZE_BYTES: z.coerce.number().int().min(1).max(1_073_741_824).default(104_857_600),
   PACKAGE_SCANNER_ENDPOINT: z.url().optional(),
   PACKAGE_SCANNER_TOKEN: z.string().min(16).optional(),
+  SERVER_ORCHESTRATOR_ENDPOINT: z.url().optional(),
+  SERVER_ORCHESTRATOR_TOKEN: z.string().min(16).optional(),
 });
 
 export type Environment = z.infer<typeof schema>;
@@ -42,6 +44,14 @@ export function validateEnvironment(input: Record<string, unknown>): Environment
   ) {
     throw new Error(
       'Invalid environment configuration: package scanner endpoint and token are required in production',
+    );
+  }
+  if (
+    result.data.NODE_ENV === 'production' &&
+    (!result.data.SERVER_ORCHESTRATOR_ENDPOINT || !result.data.SERVER_ORCHESTRATOR_TOKEN)
+  ) {
+    throw new Error(
+      'Invalid environment configuration: server orchestrator endpoint and token are required in production',
     );
   }
   return result.data;

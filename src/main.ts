@@ -9,10 +9,12 @@ import { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module';
 import { Environment } from './config/env';
 import { startTelemetry } from './instrumentation';
+import { WsAdapter } from '@nestjs/platform-ws';
 
 async function bootstrap(): Promise<void> {
   const telemetry = startTelemetry();
   const app = await NestFactory.create(AppModule);
+  app.useWebSocketAdapter(new WsAdapter(app, { maxPayload: 16_384 }));
   const logger = app.get(Logger);
   app.useLogger(logger);
   app.use(helmet());

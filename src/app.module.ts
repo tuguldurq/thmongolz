@@ -16,6 +16,7 @@ import { StudioModule } from './studios/studio.module';
 import { PublishingModule } from './publishing/publishing.module';
 import { AdminModule } from './admin/admin.module';
 import { IdempotencyModule } from './common/idempotency/idempotency.module';
+import { MultiplayerModule } from './multiplayer/multiplayer.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { IdempotencyModule } from './common/idempotency/idempotency.module';
     PublishingModule,
     AdminModule,
     IdempotencyModule,
+    MultiplayerModule,
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,

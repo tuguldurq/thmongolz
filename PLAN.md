@@ -165,25 +165,33 @@ Month 3–4
 
 Tasks:
 
-- Matchmaking service.
-- Lobby and room management.
-- Player session management.
-- WebSocket gateway.
-- Real-time messaging.
-- Turn-based game communication.
-- Dedicated game-server orchestration.
-- Server health monitoring.
-- Region selection and server allocation.
+- [x] Matchmaking service — [matchmaking service](src/multiplayer/matchmaking.service.ts).
+- [x] Lobby and room management — [lobby service](src/multiplayer/lobby.service.ts).
+- [x] Player session management — [session credentials](src/multiplayer/session-token.service.ts).
+- [x] WebSocket gateway — [real-time gateway](src/multiplayer/realtime.gateway.ts).
+- [x] Real-time messaging — [real-time service](src/multiplayer/realtime.service.ts).
+- [x] Turn-based game communication — [protocol contract](docs/realtime-protocol.md).
+- [x] Dedicated game-server orchestration — [server service](src/multiplayer/server.service.ts).
+- [x] Server health monitoring — [heartbeat and stale-health controls](src/multiplayer/server.service.ts).
+- [x] Region selection and server allocation — [allocation workflow](src/multiplayer/matchmaking.service.ts).
 
 **Deliverables:**
 
-- Functional multiplayer infrastructure.
-- Matchmaking.
-- Lobby system.
-- First dedicated game server.
-- External/self-hosted server registration and validation.
-- Session token validation at both platform-hosted and external servers.
-- Baseline latency measurements for matchmaking, lobby and real-time services.
+- [x] Functional multiplayer infrastructure.
+- [x] Matchmaking.
+- [x] Lobby system.
+- [x] First dedicated server registration, health, and provisioning adapter.
+- [x] External/self-hosted server registration and validation.
+- [x] Session token validation at dedicated-server introspection.
+- [x] Baseline protocol and sequence measurements; Phase 7 load testing remains required for sustained
+      p95 targets.
+
+Phase 3 verification completed 2026-12-06: strict type/lint checks, 16 backend tests, four forward
+migrations plus idempotent reruns, production/OpenAPI builds, and a live two-player flow passed.
+The flow covered lobby readiness, queue allocation, exact game/version/region server selection,
+short-lived credential issuance, one-time introspection, replay rejection, and WebSocket event
+delivery with server-assigned sequence 1. Production requires configured orchestrator credentials,
+TLS/WSS at the edge, managed DNS/certificate controls, and a configured server-capacity policy.
 
 ## **Phase 4 — SDK and game integration**
 

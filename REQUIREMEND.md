@@ -476,6 +476,17 @@ implementation details are tracked separately in [docs/traceability.md](docs/tra
 | NFR-039, NFR-041, NFR-042     | Frontend setup and operations in [docs/frontend.md](docs/frontend.md), with unit tests, production build and CI/release jobs                  | Implemented; CI checks and independently deployable `api`/`web` images           |
 | BR-001–BR-003, BR-010, BR-015 | Authorized tenant UI, scan/approval publication gates and audited administrative actions                                                      | Implemented; business rules are enforced server-side, not trusted to the browser |
 
+## **Implementation evidence: Phase 3 multiplayer**
+
+| Requirement(s)               | Phase 3 evidence                                                                                                                                                         | Acceptance status                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| FR-049–FR-052, FR-059–FR-062 | WebSocket gateway, ordered turn/event messages, short sessions and regional constraints in [src/multiplayer](src/multiplayer)                                            | Real-time WebSocket and control-plane turn communication implemented; UDP remains deferred |
+| FR-063–FR-073                | Public/private lobbies, readiness, matchmaking queue, expiry, cancellation, allocation and credentials in [multiplayer services](src/multiplayer)                        | Implemented; parties are represented by ready lobby groups                                 |
+| FR-074–FR-085                | External registration, platform provisioning adapter, health, capacity, introspection and stale-server removal in [server.service.ts](src/multiplayer/server.service.ts) | Implemented contract and control plane; production orchestrator remains infrastructure     |
+| NFR-002–NFR-007              | Versioned REST and WebSocket paths with database indexes, Redis locks and sequence persistence                                                                           | Implemented functionally; Phase 7 load evidence still required                             |
+| NFR-023–NFR-028              | HTTPS/WSS-only server endpoints, private-network rejection, audience-bound one-use credentials and Redis fanout                                                          | Implemented; TLS termination and network policy are deployment gates                       |
+| BR-008–BR-010, BR-012–BR-013 | Exact session participant, game/version/server bindings and suspended-state checks                                                                                       | Implemented at issuance, subscription and introspection                                    |
+
 # **6. Initial release scope**
 
 Not every requirement needs to be implemented before the first public release. The following release strategy reduces development risk.

@@ -526,6 +526,238 @@ paths:
           description: ""
       security: *a8
       tags: *a9
+  /api/v1/lobbies:
+    post:
+      operationId: MultiplayerController_create_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLobbyDto"
+      responses:
+        "201":
+          description: ""
+      tags: &a10
+        - Multiplayer
+    get:
+      operationId: MultiplayerController_list_v1
+      parameters:
+        - name: gameId
+          required: true
+          in: query
+          schema:
+            type: string
+        - name: regionId
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags: *a10
+  /api/v1/lobbies/{lobbyId}:
+    get:
+      operationId: MultiplayerController_state_v1
+      parameters:
+        - name: lobbyId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags: *a10
+  /api/v1/lobbies/{lobbyId}/members:
+    post:
+      operationId: MultiplayerController_join_v1
+      parameters:
+        - name: lobbyId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinLobbyDto"
+      responses:
+        "201":
+          description: ""
+      tags: *a10
+  /api/v1/lobbies/{lobbyId}/members/me:
+    patch:
+      operationId: MultiplayerController_ready_v1
+      parameters:
+        - name: lobbyId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LobbyReadyDto"
+      responses:
+        "200":
+          description: ""
+      tags: *a10
+    delete:
+      operationId: MultiplayerController_leave_v1
+      parameters:
+        - name: lobbyId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags: *a10
+  /api/v1/matchmaking/tickets:
+    post:
+      operationId: MultiplayerController_enqueue_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinQueueDto"
+      responses:
+        "201":
+          description: ""
+      tags: *a10
+  /api/v1/matchmaking/tickets/{ticketId}:
+    get:
+      operationId: MultiplayerController_ticketStatus_v1
+      parameters:
+        - name: ticketId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags: *a10
+    delete:
+      operationId: MultiplayerController_cancel_v1
+      parameters:
+        - name: ticketId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags: *a10
+  /api/v1/game-sessions/{sessionId}/credentials:
+    post:
+      operationId: MultiplayerController_credentials_v1
+      parameters:
+        - name: sessionId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      tags: *a10
+  /api/v1/servers/registrations:
+    post:
+      operationId: ServerController_register_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterServerDto"
+      responses:
+        "201":
+          description: ""
+      tags: &a11
+        - Server
+  /api/v1/games/{gameId}/servers/provision:
+    post:
+      operationId: ServerController_provision_v1
+      parameters:
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProvisionServerDto"
+      responses:
+        "201":
+          description: ""
+      tags: *a11
+  /api/v1/servers/{serverId}/capabilities/rotate:
+    post:
+      operationId: ServerController_rotate_v1
+      parameters:
+        - name: serverId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      tags: *a11
+  /api/v1/servers/{serverId}/heartbeat:
+    post:
+      operationId: ServerController_heartbeat_v1
+      parameters:
+        - name: serverId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServerHeartbeatDto"
+      responses:
+        "201":
+          description: ""
+      tags: *a11
+  /api/v1/servers/{serverId}/sessions/introspect:
+    post:
+      operationId: ServerController_introspect_v1
+      parameters:
+        - name: serverId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntrospectSessionDto"
+      responses:
+        "201":
+          description: ""
+      tags: *a11
 info:
   title: The Mongolz Platform API
   description: Versioned APIs for identity, publishing, multiplayer, and operations.
@@ -752,3 +984,126 @@ components:
           maxLength: 2000
       required:
         - reason
+    CreateLobbyDto:
+      type: object
+      properties:
+        gameId:
+          type: string
+          format: uuid
+        gameVersionId:
+          type: string
+          format: uuid
+        regionId:
+          type: string
+          example: east-asia-1
+        visibility:
+          type: string
+          enum:
+            - PUBLIC
+            - PRIVATE
+        maxPlayers:
+          type: number
+          minimum: 1
+          maximum: 500
+      required:
+        - gameId
+        - gameVersionId
+        - regionId
+        - visibility
+        - maxPlayers
+    JoinLobbyDto:
+      type: object
+      properties:
+        inviteCode:
+          type: string
+          description: Required for a private lobby
+    LobbyReadyDto:
+      type: object
+      properties:
+        ready:
+          type: boolean
+      required:
+        - ready
+    JoinQueueDto:
+      type: object
+      properties:
+        lobbyId:
+          type: string
+          format: uuid
+      required:
+        - lobbyId
+    RegisterServerDto:
+      type: object
+      properties:
+        gameId:
+          type: string
+          format: uuid
+        gameVersionId:
+          type: string
+          format: uuid
+        regionId:
+          type: string
+          example: east-asia-1
+        endpoint:
+          type: string
+          format: uri
+        callbackUrl:
+          type: string
+          format: uri
+        capabilities:
+          type: array
+          items:
+            type: string
+        maxPlayers:
+          type: number
+          minimum: 1
+          maximum: 500
+        healthIntervalSeconds:
+          type: number
+          minimum: 60
+          maximum: 300
+          default: 90
+      required:
+        - gameId
+        - gameVersionId
+        - regionId
+        - endpoint
+        - capabilities
+        - maxPlayers
+    ProvisionServerDto:
+      type: object
+      properties:
+        gameVersionId:
+          type: string
+          format: uuid
+        regionId:
+          type: string
+      required:
+        - gameVersionId
+        - regionId
+    ServerHeartbeatDto:
+      type: object
+      properties:
+        activeSessions:
+          type: number
+        playerCount:
+          type: number
+        cpuPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        memoryBytes:
+          type: number
+          minimum: 0
+        incidentNonce:
+          type: string
+      required:
+        - activeSessions
+        - playerCount
+    IntrospectSessionDto:
+      type: object
+      properties:
+        token:
+          type: string
+      required:
+        - token

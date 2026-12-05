@@ -29,6 +29,13 @@ its SHA-256 value, and must return
 publish. Startup rejects production configuration without the scanner. Package files use the
 persistent `package_data` volume in Compose; managed object storage is the production scale-out path.
 
+Phase 3 platform-hosted servers require `SERVER_ORCHESTRATOR_ENDPOINT` and
+`SERVER_ORCHESTRATOR_TOKEN`. The orchestrator must accept a game/version/region request plus a
+single-use capability secret, then return `{serverId, endpoint, capabilitySecret}`. It owns
+infrastructure provisioning; this API owns authorization, capacity, health, session allocation,
+introspection, and audit state. External servers must heartbeat every configured interval; three
+missed intervals remove them from allocation until a later successful heartbeat.
+
 Dashboards and alerts begin in staging and production for:
 
 - availability and synthetic health;
