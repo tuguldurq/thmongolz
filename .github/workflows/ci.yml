@@ -58,6 +58,12 @@ jobs:
       - run: npm --prefix web run typecheck
       - run: npm --prefix web run test
       - run: npm --prefix web run build
+      - run: npm --prefix packages/sdk ci
+      - run: npm --prefix packages/sdk run check
+      - run: npm --prefix packages/server-sdk ci
+      - run: npm --prefix packages/server-sdk run check
+      - run: npm --prefix examples/turn-based-game ci
+      - run: npm --prefix examples/turn-based-game run check
       - uses: actions/upload-artifact@v4
         with:
           name: coverage

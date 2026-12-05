@@ -64,6 +64,38 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 1rem;
 }
+.hosting-selectors,
+.hosting-overview,
+.hosting-grid {
+  display: grid;
+  gap: 1rem;
+}
+.hosting-selectors {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 1rem;
+}
+.hosting-overview,
+.hosting-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+.hosting-grid {
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 1rem;
+}
+.hosting-overview svg {
+  color: var(--acid);
+  margin-bottom: 0.8rem;
+}
+.hosting-card {
+  padding: 1.4rem;
+}
+.hosting-card > svg {
+  color: var(--acid);
+}
+.hosting-card h2 {
+  font-size: 1.35rem;
+  margin: 0.3rem 0 0.5rem;
+}
 .moderation-card {
   display: grid;
   gap: 1rem;
@@ -139,6 +171,11 @@
     grid-template-columns: 1fr;
   }
   .admin-tools {
+    grid-template-columns: 1fr;
+  }
+  .hosting-selectors,
+  .hosting-overview,
+  .hosting-grid {
     grid-template-columns: 1fr;
   }
 }

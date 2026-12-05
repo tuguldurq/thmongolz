@@ -1,0 +1,14 @@
+{
+  "name": "Themongolz",
+  "rootNamespace": "Themongolz",
+  "references": [],
+  "autoReferenced": true,
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [
+    "Newtonsoft.Json.dll"
+  ],
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

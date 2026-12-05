@@ -58,6 +58,13 @@ docker compose up --build
 - Catalog: `GET http://localhost:3000/api/v1/catalog/games`
 - Multiplayer lobbies: `POST http://localhost:3000/api/v1/lobbies`
 - Real-time WebSocket: `ws://localhost:3000/api/v1/realtime`
+- TypeScript SDK: `packages/sdk`
+- Generic game-server SDK: `packages/server-sdk`
+- Unity UPM package: `packages/unity-sdk`
+- Reference turn-based game: `examples/turn-based-game`
+
+See the [SDK integration guide](docs/sdk-guide.md) and
+[SDK compatibility policy](docs/sdk-compatibility.md).
 
 For host-based development, run `docker compose up postgres redis`, then `npm run db:migrate:dev`
 and `npm run start:dev`. Secrets in `.env.example` are local-only development values and must be

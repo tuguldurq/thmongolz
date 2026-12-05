@@ -7,6 +7,10 @@ coverage/
 !.env.example
 *.log
 .DS_Store
+web/.next/
+packages/*/dist/
+examples/*/dist/
+examples/*/dist-browser/
 .idea/
 .vscode/*
 !.vscode/extensions.json

@@ -35,6 +35,16 @@ describe('environment validation', () => {
         JWT_SECRET: 'a-production-secret-that-is-at-least-32-characters',
       }),
     ).toThrow('package scanner endpoint and token are required in production');
+
+    expect(() =>
+      validateEnvironment({
+        ...valid,
+        NODE_ENV: 'production',
+        JWT_SECRET: 'a-production-secret-that-is-at-least-32-characters',
+        PACKAGE_SCANNER_ENDPOINT: 'https://scanner.example.test/scan',
+        PACKAGE_SCANNER_TOKEN: 'scanner-token-is-long',
+      }),
+    ).toThrow('server orchestrator endpoint and token are required in production');
   });
 });
 

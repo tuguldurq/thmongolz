@@ -1,0 +1,125 @@
+:root {
+  color-scheme: dark;
+  font-family: 'Trebuchet MS', system-ui, sans-serif;
+  background: #07090e;
+  color: #f5f7fb;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 80% 0, #34285a, transparent 36rem), #07090e;
+}
+main {
+  margin: auto;
+  max-width: 900px;
+  padding: 5rem 1.25rem;
+}
+.eyebrow {
+  color: #c7ff4a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+h1 {
+  font:
+    700 clamp(4rem, 12vw, 8rem)/0.85 'Arial Narrow',
+    sans-serif;
+  letter-spacing: -0.05em;
+  margin: 0.8rem 0 1.5rem;
+}
+p {
+  color: #9da4b3;
+  max-width: 650px;
+}
+form {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 2.5rem;
+}
+label {
+  display: grid;
+  font-size: 0.8rem;
+  gap: 0.4rem;
+}
+input,
+button {
+  border: 1px solid #343a47;
+  border-radius: 10px;
+  color: inherit;
+  font: inherit;
+  padding: 0.8rem;
+}
+input {
+  background: #0e1118;
+}
+button {
+  background: #c7ff4a;
+  border-color: #c7ff4a;
+  color: #0a0d07;
+  cursor: pointer;
+  font-weight: 700;
+}
+form button {
+  align-self: end;
+  grid-column: span 2;
+}
+#game {
+  border: 1px solid #2a303b;
+  border-radius: 18px;
+  margin-top: 2rem;
+  padding: 1.5rem;
+}
+.hud {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+.track {
+  align-items: center;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(11, 1fr);
+  margin: 2rem 0;
+}
+.track i {
+  background: #262c37;
+  border-radius: 50%;
+  display: block;
+  height: 22px;
+  justify-self: center;
+  width: 22px;
+}
+#token-a {
+  align-items: center;
+  background: #886cff;
+  border-radius: 8px;
+  display: flex;
+  height: 40px;
+  justify-content: center;
+  width: 40px;
+}
+pre {
+  background: #0b0e14;
+  border-radius: 10px;
+  color: #8fe6c1;
+  min-height: 120px;
+  overflow: auto;
+  padding: 1rem;
+  white-space: pre-wrap;
+}
+.error {
+  color: #ff8793;
+}
+@media (max-width: 620px) {
+  form {
+    grid-template-columns: 1fr;
+  }
+  form button {
+    grid-column: auto;
+  }
+}

@@ -487,6 +487,28 @@ implementation details are tracked separately in [docs/traceability.md](docs/tra
 | NFR-023–NFR-028              | HTTPS/WSS-only server endpoints, private-network rejection, audience-bound one-use credentials and Redis fanout                                                          | Implemented; TLS termination and network policy are deployment gates                       |
 | BR-008–BR-010, BR-012–BR-013 | Exact session participant, game/version/server bindings and suspended-state checks                                                                                       | Implemented at issuance, subscription and introspection                                    |
 
+## **Implementation evidence: Phase 4 SDK and game integration**
+
+| Requirement(s)               | Phase 4 evidence                                                                             | Acceptance status                                                      |
+| ---------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| FR-023–FR-025, FR-028–FR-032 | Browser/TypeScript SDK, Unity package and generic server integration in [packages](packages) | Contract implemented; engine networking remains a game responsibility  |
+| FR-033–FR-042                | Typed authentication, lobby, matchmaking, session, realtime and server capability APIs       | Implemented across TypeScript, server and Unity SDKs                   |
+| FR-035                       | JavaScript/TypeScript client package at [packages/sdk](packages/sdk)                         | Auth refresh, lobbies, queue, session credentials and WebSocket events |
+| FR-036                       | Unity C# package at [packages/unity-sdk](packages/unity-sdk)                                 | HTTP DTOs, auth, matchmaking, session and WebSocket event queue        |
+| FR-039                       | Generic server SDK at [packages/server-sdk](packages/server-sdk)                             | Scoped heartbeat and one-time credential introspection                 |
+| NFR-037–NFR-039              | API versioning and compatibility in [docs/sdk-compatibility.md](docs/sdk-compatibility.md)   | Documented and represented in SDK CI                                   |
+| NFR-041                      | Client/server SDK tests and authoritative reference-game tests                               | CI package checks added                                                |
+
+## **Implementation evidence: Phase 5 runtime and hosting**
+
+| Requirement(s)           | Phase 5 evidence                                                                                                         | Acceptance status                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| FR-023–FR-030            | Browser/downloadable launch records, supported-platform compatibility and immutable version manifests                    | Launch contract implemented; serving artifacts remains orchestrator/CDN |
+| FR-074–FR-085            | Hosting policy, provisioning adapter, lifecycle callbacks, drain, heartbeat and fleet APIs in [src/hosting](src/hosting) | Control plane implemented; cluster admission is orchestrator-owned      |
+| FR-115, FR-117–FR-123    | Hosting plans, spending limits, usage aggregation and estimated cost views                                               | Phase 5 usage foundation; payment/ledger execution remains Phase 6      |
+| NFR-028, NFR-030–NFR-031 | Runtime profile constraints, metadata denial and validated egress allowlists                                             | Declarative profile and negative controls implemented                   |
+| BR-005, BR-014           | Plan-bounded platform servers and health-event-linked measurements                                                       | Every measurement references one authenticated server health source     |
+
 # **6. Initial release scope**
 
 Not every requirement needs to be implemented before the first public release. The following release strategy reduces development risk.

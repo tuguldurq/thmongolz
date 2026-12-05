@@ -39,3 +39,20 @@ The hosting controller can ask an orchestrator to start a digest with constraint
 instructed by package content to run shell commands. Package manifests use declarative fields only.
 Shell entrypoints are fixed by supported build profiles; developer-supplied arbitrary command
 arguments are allowlisted per engine/build type.
+
+## Phase 5 runtime profile
+
+The orchestrator receives a declarative `runtimeProfile` rather than arbitrary process settings:
+
+- `cpuMilli`, `memoryMiB`, `storageMiB`, and `maxProcesses` originate from the validated manifest;
+- `egressAllowlist` contains validated HTTPS/WSS destinations selected by the developer;
+- `nonRoot`, `readOnlyRootFilesystem`, `allowPrivilegeEscalation: false`, and
+  `droppedCapabilities: ["ALL"]` are platform-enforced;
+- metadata endpoints, host networking, host paths, and cloud control planes remain outside the
+  allowlist by design;
+- an orchestration callback can only transition a pre-registered server and must authenticate with
+  the platform orchestrator capability.
+
+The database records lifecycle transitions, but process-level seccomp/AppArmor/container-runtime
+admission remains the orchestrator's responsibility and must be verified with negative isolation
+tests before production.

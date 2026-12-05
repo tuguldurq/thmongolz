@@ -5,3 +5,6 @@ package-lock.json
 docs/openapi.yaml
 web/.next
 web/coverage
+examples/turn-based-game/dist-browser
+examples/turn-based-game/dist
+packages/*/dist

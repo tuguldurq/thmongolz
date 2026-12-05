@@ -6,6 +6,11 @@ node_modules
 web/node_modules
 web/.next
 web/coverage
+packages/*/node_modules
+packages/*/dist
+examples/*/node_modules
+examples/*/dist
+examples/*/dist-browser
 dist
 coverage
 *.tsbuildinfo

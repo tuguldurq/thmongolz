@@ -129,6 +129,16 @@ export class ServerHeartbeatDto {
   @Min(0)
   memoryBytes?: number;
 
+  @ApiPropertyOptional({
+    minimum: 0,
+    description: 'Bytes transferred since the previous heartbeat',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  bandwidthBytes?: number;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()

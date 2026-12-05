@@ -1,0 +1,23 @@
+{
+  "name": "@themongolz/example-turn-based",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run test && npm run build",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@themongolz/sdk": "file:../../packages/sdk",
+    "@themongolz/server-sdk": "file:../../packages/server-sdk"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1",
+    "vitest": "^4.1.12"
+  }
+}

@@ -11,9 +11,10 @@ import { ServerController } from './server.controller';
 import { ServerSecurityService } from './server-security.service';
 import { ServerService } from './server.service';
 import { SessionTokenService } from './session-token.service';
+import { HostingModule } from '../hosting/hosting.module';
 
 @Module({
-  imports: [AuthModule, StudioModule],
+  imports: [AuthModule, StudioModule, HostingModule],
   controllers: [MultiplayerController, ServerController],
   providers: [
     LobbyService,

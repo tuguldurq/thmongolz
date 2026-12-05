@@ -1,0 +1,17 @@
+{
+  "name": "com.themongolz.sdk",
+  "version": "0.1.0",
+  "displayName": "The Mongolz Multiplayer SDK",
+  "description": "Authentication, lobby, matchmaking, session, and WebSocket integration for Unity.",
+  "unity": "2022.3",
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.1"
+  },
+  "samples": [
+    {
+      "displayName": "Turn-based client",
+      "description": "Minimal SDK initialization and session event flow.",
+      "path": "Samples~/TurnBasedClient"
+    }
+  ]
+}

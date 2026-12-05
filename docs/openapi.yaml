@@ -758,6 +758,171 @@ paths:
         "201":
           description: ""
       tags: *a11
+  /api/v1/hosting/plans:
+    get:
+      operationId: HostingController_plans_v1
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      tags: &a12
+        - Hosting
+  /api/v1/studios/{studioId}/hosting/subscription:
+    get:
+      operationId: HostingController_subscription_v1
+      parameters:
+        - name: studioId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags: *a12
+    put:
+      operationId: HostingController_updateSubscription_v1
+      parameters:
+        - name: studioId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSubscriptionDto"
+      responses:
+        "200":
+          description: ""
+      tags: *a12
+  /api/v1/games/{gameId}/hosting/policy:
+    put:
+      operationId: HostingController_updatePolicy_v1
+      parameters:
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertHostingPolicyDto"
+      responses:
+        "200":
+          description: ""
+      tags: *a12
+    get:
+      operationId: HostingController_policy_v1
+      parameters:
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags: *a12
+  /api/v1/games/{gameId}/runtime/launch:
+    post:
+      operationId: HostingController_launch_v1
+      parameters:
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RuntimeLaunchDto"
+      responses:
+        "201":
+          description: ""
+      tags: *a12
+  /api/v1/games/{gameId}/servers:
+    get:
+      operationId: HostingController_servers_v1
+      parameters:
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags: *a12
+  /api/v1/studios/{studioId}/hosting/usage:
+    get:
+      operationId: HostingController_usage_v1
+      parameters:
+        - name: studioId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: from
+          required: false
+          in: query
+          schema:
+            example: 2026-12-01
+            type: string
+        - name: to
+          required: false
+          in: query
+          schema:
+            example: 2026-12-31
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags: *a12
+  /api/v1/games/{gameId}/servers/{serverId}:
+    delete:
+      operationId: HostingController_drain_v1
+      parameters:
+        - name: gameId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: serverId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags: *a12
+  /api/v1/orchestrator/servers/{serverId}/lifecycle:
+    post:
+      operationId: HostingController_lifecycle_v1
+      parameters:
+        - name: serverId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HostingLifecycleDto"
+      responses:
+        "201":
+          description: ""
+      tags: *a12
 info:
   title: The Mongolz Platform API
   description: Versioned APIs for identity, publishing, multiplayer, and operations.
@@ -1095,6 +1260,10 @@ components:
         memoryBytes:
           type: number
           minimum: 0
+        bandwidthBytes:
+          type: number
+          minimum: 0
+          description: Bytes transferred since the previous heartbeat
         incidentNonce:
           type: string
       required:
@@ -1107,3 +1276,90 @@ components:
           type: string
       required:
         - token
+    UpdateSubscriptionDto:
+      type: object
+      properties:
+        planId:
+          type: string
+        spendingLimitCents:
+          type: number
+          minimum: 0
+        alertThresholdPercent:
+          type: number
+          minimum: 1
+          maximum: 100
+          default: 80
+      required:
+        - planId
+    UpsertHostingPolicyDto:
+      type: object
+      properties:
+        minInstances:
+          type: number
+          minimum: 0
+          maximum: 100
+        maxInstances:
+          type: number
+          minimum: 1
+          maximum: 100
+        targetPlayersPerInstance:
+          type: number
+          minimum: 1
+          maximum: 500
+        scaleUpThresholdPercent:
+          type: number
+          minimum: 1
+          maximum: 100
+          default: 75
+        scaleDownIdleSeconds:
+          type: number
+          minimum: 60
+          maximum: 86400
+          default: 600
+        enabledRegions:
+          example:
+            - sea-sin-1
+          type: array
+          items:
+            type: string
+        egressAllowlist:
+          type: array
+          items:
+            type: string
+      required:
+        - minInstances
+        - maxInstances
+        - targetPlayersPerInstance
+        - enabledRegions
+    RuntimeLaunchDto:
+      type: object
+      properties:
+        platform:
+          type: string
+          enum:
+            - web
+            - windows-x64
+            - linux-x64
+            - macos-arm64
+            - macos-x64
+      required:
+        - platform
+    HostingLifecycleDto:
+      type: object
+      properties:
+        orchestratorId:
+          type: string
+        state:
+          type: string
+          enum:
+            - PROVISIONING
+            - HEALTHY
+            - DRAINING
+            - TERMINATING
+            - STOPPED
+            - FAILED
+        reason:
+          type: string
+      required:
+        - orchestratorId
+        - state

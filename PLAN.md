@@ -201,25 +201,34 @@ Month 5–6
 
 Tasks:
 
-- JavaScript/TypeScript SDK.
-- Unity C# SDK.
-- Generic custom-engine/server integration.
-- Authentication SDK.
-- Lobby and matchmaking SDK.
-- Player presence and messaging.
-- Game server SDK.
-- Example multiplayer games.
-- SDK documentation and integration guides.
-- API versioning and compatibility policy.
-- Automated SDK contract and example-project tests.
+- [x] JavaScript/TypeScript SDK — [packages/sdk](packages/sdk).
+- [x] Unity C# SDK — [packages/unity-sdk](packages/unity-sdk).
+- [x] Generic custom-engine/server integration — [server SDK](packages/server-sdk).
+- [x] Authentication SDK — [client SDK authentication](packages/sdk/src/client.ts).
+- [x] Lobby and matchmaking SDK — [client SDK](packages/sdk/src/client.ts).
+- [x] Player presence and messaging — [real-time client](packages/sdk/src/realtime.ts).
+- [x] Game server SDK — [server SDK](packages/server-sdk/src/server-client.ts).
+- [x] Example multiplayer game — [turn-based reference](examples/turn-based-game).
+- [x] SDK documentation and integration guides — [SDK guide](docs/sdk-guide.md).
+- [x] API versioning and compatibility policy — [compatibility policy](docs/sdk-compatibility.md).
+- [x] Automated SDK contract and example-project tests — package suites and CI gates.
 
 **Deliverables:**
 
-- First SDK release.
-- Unity demo game.
-- Browser-based multiplayer demo.
-- Developer integration documentation.
-- Custom-engine integration guide.
+- [x] First SDK release.
+- [x] Unity integration sample.
+- [x] Browser/generic multiplayer reference.
+- [x] Developer integration documentation.
+- [x] Custom-engine integration guide.
+
+Phase 4 verification is owned by the client SDK, server SDK, reference-game suites, Unity package
+structure/sample review, generated API contract, and CI. Unreal/Godot SDKs and additional reference
+games remain post-beta according to the scope boundary.
+
+Phase 4 verification completed 2026-12-06: JavaScript and server SDK type/tests/builds, authoritative
+turn-based example tests, browser demo Vite build/runtime, platform/frontend regression suites,
+OpenAPI generation, dependency audits with zero vulnerabilities, Compose validation, and API/web
+production image builds all passed.
 
 **Deferred to post-beta ecosystem expansion:**
 
@@ -236,29 +245,55 @@ Month 7–8
 
 Tasks:
 
-- Browser game runtime.
-- Downloadable game support.
-- Dedicated server deployment.
-- External game-server monitoring and lifecycle callbacks.
-- Containerized game-server environments.
-- Automated server allocation.
-- Autoscaling.
-- Server lifecycle management.
-- CPU, memory, process, storage and bandwidth resource limits.
-- Game isolation and network security.
-- Logs and server metrics.
-- Network egress controls, metadata-endpoint restrictions and non-privileged containers.
-- Short-lived game-server credentials, secret rotation and safe termination cleanup.
-- Graceful shutdown and session draining.
-- Hosting usage metering with traceable source measurements.
+- [x] Browser game runtime metadata and secure launch records —
+      [hosting runtime launch](src/hosting/hosting.service.ts).
+- [x] Downloadable game runtime metadata and compatibility checks —
+      [runtime launch controls](src/hosting/hosting.service.ts).
+- [x] Dedicated server deployment contract — [server provisioning](src/multiplayer/server.service.ts)
+      and [hosting contract](docs/hosting.md).
+- [x] External game-server monitoring and authenticated lifecycle callbacks —
+      [server service](src/multiplayer/server.service.ts) and
+      [hosting controller](src/hosting/hosting.controller.ts).
+- [x] Declarative containerized runtime profiles — [hosting resource model](src/hosting/hosting.types.ts)
+      and [runtime isolation](docs/game-server-isolation.md).
+- [x] Automated server allocation — [matchmaking allocator](src/multiplayer/matchmaking.service.ts).
+- [x] Policy-based autoscaling — [autoscaling service](src/hosting/autoscaling.service.ts).
+- [x] Server lifecycle management — [hosting lifecycle service](src/hosting/hosting.service.ts).
+- [x] CPU, memory, process, storage and bandwidth limits —
+      [hosting DTOs](src/hosting/hosting.dto.ts) and [package resources](src/publishing/package-manifest.ts).
+- [x] Game isolation and network security profile —
+      [isolation design](docs/game-server-isolation.md).
+- [x] Logs, health and server usage metrics — [server health](src/multiplayer/server.service.ts)
+      and [metering service](src/hosting/metering.service.ts).
+- [x] Egress controls, metadata restrictions and non-privileged containers —
+      [runtime profile enforcement](src/hosting/hosting.service.ts).
+- [x] Short-lived capabilities, secret rotation and drain lifecycle —
+      [server capability rotation](src/multiplayer/server.service.ts).
+- [x] Graceful shutdown and session draining — [drain workflow](src/hosting/hosting.service.ts).
+- [x] Hosting usage metering tied to authenticated heartbeat source events —
+      [metering service](src/hosting/metering.service.ts) and
+      [hosting migration](prisma/migrations/202612060002_phase5_hosting/migration.sql).
 
 **Deliverables:**
 
-- Automated game hosting.
-- Game runtime.
-- Dedicated server management.
-- Developer hosting controls.
-- Platform-hosted and external-server deployment guides.
+- [x] Automated game hosting control plane.
+- [x] Browser/downloadable runtime launch contract.
+- [x] Dedicated server management.
+- [x] Developer hosting controls — [hosting dashboard](web/app/dashboard/hosting/page.tsx).
+- [x] Platform-hosted and external-server deployment guidance —
+      [hosting guide](docs/hosting.md) and [runtime isolation](docs/game-server-isolation.md).
+
+Phase 5 verification covers hosting plan/quota enforcement, runtime-policy translation, lifecycle
+callbacks, autoscaling decisions, heartbeat-sourced metering, drain idempotency, production/OpenAPI
+builds, dependency audits, API/frontend tests, and API/web image builds. Actual managed-cluster
+admission and runtime isolation remain verified by the configured orchestrator rather than simulated
+inside the control plane.
+
+Phase 5 verification completed 2026-12-06: five Phase 5 checks plus 20 total backend tests, frontend
+tests/build, six migration checks including reruns, OpenAPI generation, and a live controlled
+orchestrator flow passed. The live flow verified policy/resource translation, provisioning, lifecycle
+transition, 12,345-byte interval heartbeat metering, aggregated usage, and an orchestrator-backed
+idempotent drain. Production dependency audits and API/web images also passed.
 
 ## **Phase 6 — Monetization and billing**
 

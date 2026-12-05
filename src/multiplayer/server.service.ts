@@ -16,6 +16,7 @@ import { StudioAccessService } from '../studios/studio-access.service';
 import { ProvisionServerDto, RegisterServerDto, ServerHeartbeatDto } from './multiplayer.dto';
 import { ServerSecurityService } from './server-security.service';
 import { SessionTokenService } from './session-token.service';
+import { HostingService } from '../hosting/hosting.service';
 
 interface GameOwnershipRow {
   id: string;
@@ -48,6 +49,7 @@ export class ServerService implements OnModuleInit, OnModuleDestroy {
     private readonly security: ServerSecurityService,
     private readonly sessionTokens: SessionTokenService,
     private readonly config: ConfigService<Environment, true>,
+    private readonly hosting: HostingService,
   ) {}
 
   onModuleInit(): void {
@@ -109,6 +111,8 @@ export class ServerService implements OnModuleInit, OnModuleDestroy {
       throw new ConflictException('Externally hosted games cannot request platform provisioning');
     }
     await this.studioAccess.requireRole(game.studio_id, accountId, 'DEVELOPER');
+    await this.hosting.enforceProvisioningQuota(gameId, game.studio_id);
+    const policy = await this.hosting.provisioningPolicy(gameId, dto.regionId);
     const endpoint = this.config.get('SERVER_ORCHESTRATOR_ENDPOINT', { infer: true });
     const token = this.config.get('SERVER_ORCHESTRATOR_TOKEN', { infer: true });
     if (!endpoint || !token) {
@@ -126,8 +130,9 @@ export class ServerService implements OnModuleInit, OnModuleDestroy {
         gameId,
         gameVersionId: dto.gameVersionId,
         regionId: dto.regionId,
-        maxPlayers: 64,
+        maxPlayers: policy.targetPlayersPerInstance,
         capabilitySecret,
+        runtimeProfile: policy.resources,
       }),
       signal: AbortSignal.timeout(15_000),
     });
@@ -146,9 +151,9 @@ export class ServerService implements OnModuleInit, OnModuleDestroy {
     await this.database.query(
       `INSERT INTO server_registrations
          (game_id, game_version_id, region_id, mode, endpoint, capability_token_hash,
-          capabilities, max_players, lifecycle_status, last_health_payload)
+          capabilities, max_players, lifecycle_status, last_health_payload, runtime_profile)
        VALUES ($1, $2, $3, 'PLATFORM_HOSTED', $4, $5,
-               ARRAY['realtime-ws','turn-based']::text[], 64, 'PROVISIONING', $6::jsonb)`,
+               ARRAY['realtime-ws','turn-based']::text[], $7, 'PROVISIONING', $6::jsonb, $8::jsonb)`,
       [
         gameId,
         dto.gameVersionId,
@@ -156,6 +161,8 @@ export class ServerService implements OnModuleInit, OnModuleDestroy {
         payload.endpoint,
         this.hash(capabilitySecret),
         JSON.stringify({ orchestratorServerId: payload.serverId }),
+        policy.targetPlayersPerInstance,
+        JSON.stringify(policy.resources),
       ],
     );
     return { status: 'PROVISIONING', endpoint: payload.endpoint };
@@ -189,14 +196,16 @@ export class ServerService implements OnModuleInit, OnModuleDestroy {
       await client.query(
         `UPDATE server_registrations
          SET healthy = true, lifecycle_status = 'HEALTHY', active_players = $2,
-             last_health_at = now(), last_health_payload = $3::jsonb, updated_at = now()
+             last_health_at = now(), last_health_payload = $3::jsonb,
+             bandwidth_bytes = bandwidth_bytes + $4, updated_at = now()
          WHERE id = $1`,
-        [serverId, dto.playerCount, JSON.stringify(dto)],
+        [serverId, dto.playerCount, JSON.stringify(dto), dto.bandwidthBytes ?? 0],
       );
       await client.query(
         `INSERT INTO server_health_events
-           (server_id, active_sessions, player_count, cpu_percent, memory_bytes, incident_nonce)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
+           (server_id, active_sessions, player_count, cpu_percent, memory_bytes,
+            incident_nonce, bandwidth_bytes)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
         [
           serverId,
           dto.activeSessions,
@@ -204,6 +213,7 @@ export class ServerService implements OnModuleInit, OnModuleDestroy {
           dto.cpuPercent ?? null,
           dto.memoryBytes ?? null,
           dto.incidentNonce ?? null,
+          dto.bandwidthBytes ?? 0,
         ],
       );
     });

@@ -1,6 +1,14 @@
 'use client';
 
-import { Boxes, ChartNoAxesCombined, Gamepad2, LogOut, ShieldCheck, UserRound } from 'lucide-react';
+import {
+  Boxes,
+  ChartNoAxesCombined,
+  CloudCog,
+  Gamepad2,
+  LogOut,
+  ShieldCheck,
+  UserRound,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -50,6 +58,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </Link>
           <Link className={pathname.includes('/admin') ? 'active' : ''} href="/dashboard/admin">
             <ShieldCheck /> Administration
+          </Link>
+          <Link className={pathname.includes('/hosting') ? 'active' : ''} href="/dashboard/hosting">
+            <CloudCog /> Hosting
           </Link>
         </nav>
         <div className="sidebar-account">
