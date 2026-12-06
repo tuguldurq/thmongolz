@@ -112,6 +112,7 @@ jobs:
         if: ${{ always() && hashFiles('trivy-results.sarif') != '' }}
         with:
           sarif_file: trivy-results.sarif
+          category: trivy-api
       - uses: docker/build-push-action@v6
         with:
           context: web
@@ -130,3 +131,4 @@ jobs:
         if: ${{ always() && hashFiles('trivy-web-results.sarif') != '' }}
         with:
           sarif_file: trivy-web-results.sarif
+          category: trivy-web
