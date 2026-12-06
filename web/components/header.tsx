@@ -37,6 +37,9 @@ export function Header() {
           <Link href="/developers" onClick={() => setOpen(false)}>
             Developers
           </Link>
+          <Link href="/beta" onClick={() => setOpen(false)}>
+            Beta
+          </Link>
           <Link href="/#network" onClick={() => setOpen(false)}>
             Network
           </Link>

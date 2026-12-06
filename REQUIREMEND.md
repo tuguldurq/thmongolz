@@ -509,6 +509,18 @@ implementation details are tracked separately in [docs/traceability.md](docs/tra
 | NFR-028, NFR-030–NFR-031 | Runtime profile constraints, metadata denial and validated egress allowlists                                             | Declarative profile and negative controls implemented                   |
 | BR-005, BR-014           | Plan-bounded platform servers and health-event-linked measurements                                                       | Every measurement references one authenticated server health source     |
 
+## **Implementation evidence: Phase 8 technical beta**
+
+| Scope                        | Phase 8 evidence                                                                               | Acceptance status                                              |
+| ---------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Developer/tester onboarding  | [beta application UI](web/app/beta/page.tsx) and [beta API](src/beta/beta.controller.ts)       | Implemented with adult, terms, privacy, and region gates       |
+| Feedback                     | [feedback UI](web/app/dashboard/feedback/page.tsx) and persisted beta feedback API             | Implemented and linked to build tag                            |
+| Launch readiness             | [readiness service](src/beta/beta.service.ts) and `/api/v1/launch/readiness`                   | Explicitly reports deferred/blocking Phase 6/7/compliance work |
+| Operations and rollback      | [beta launch guide](docs/beta-launch.md), [launch report](docs/launch-report.md), launch smoke | Technical-beta runbook and placeholders completed              |
+| Commercial scope             | Payment, payout, purchase, wallet, invoice and revenue-share requirements                      | Deferred with Phase 6; disabled from technical beta            |
+| Production certification     | 500 CCU, adversarial isolation, failover and restore certification                             | Deferred with Phase 7; technical beta makes no such claim      |
+| Regional compliance approval | [compliance baseline](docs/compliance-retention.md)                                            | Blocked until qualified review and signed evidence             |
+
 # **6. Initial release scope**
 
 Not every requirement needs to be implemented before the first public release. The following release strategy reduces development risk.

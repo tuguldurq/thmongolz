@@ -923,6 +923,75 @@ paths:
         "201":
           description: ""
       tags: *a12
+  /api/v1/launch/readiness:
+    get:
+      operationId: BetaController_readiness_v1
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      tags: &a13
+        - Beta
+  /api/v1/beta/applications:
+    post:
+      operationId: BetaController_apply_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BetaApplicationDto"
+      responses:
+        "201":
+          description: ""
+      tags: *a13
+  /api/v1/admin/beta/applications/{applicationId}/review:
+    post:
+      operationId: BetaController_review_v1
+      parameters:
+        - name: applicationId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewApplicationDto"
+      responses:
+        "201":
+          description: ""
+      tags: *a13
+  /api/v1/admin/beta/applications:
+    get:
+      operationId: BetaController_listApplications_v1
+      parameters:
+        - name: status
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags: *a13
+  /api/v1/beta/feedback:
+    post:
+      operationId: BetaController_feedback_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BetaFeedbackDto"
+      responses:
+        "201":
+          description: ""
+      tags: *a13
 info:
   title: The Mongolz Platform API
   description: Versioned APIs for identity, publishing, multiplayer, and operations.
@@ -1363,3 +1432,85 @@ components:
       required:
         - orchestratorId
         - state
+    BetaApplicationDto:
+      type: object
+      properties:
+        applicantType:
+          type: string
+          enum:
+            - DEVELOPER
+            - TESTER
+        email:
+          type: string
+          format: email
+        displayName:
+          type: string
+          minLength: 2
+          maxLength: 80
+        studioName:
+          type: string
+          maxLength: 120
+        gameSummary:
+          type: string
+          maxLength: 2000
+        engine:
+          type: string
+          maxLength: 64
+        regionId:
+          type: string
+          example: sea-sin-1
+        acceptTerms:
+          type: boolean
+        acceptPrivacy:
+          type: boolean
+        adultConfirmed:
+          type: boolean
+      required:
+        - applicantType
+        - email
+        - displayName
+        - acceptTerms
+        - acceptPrivacy
+        - adultConfirmed
+    ReviewApplicationDto:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - UNDER_REVIEW
+            - APPROVED
+            - WAITLISTED
+            - REJECTED
+        note:
+          type: string
+          maxLength: 2000
+      required:
+        - status
+    BetaFeedbackDto:
+      type: object
+      properties:
+        category:
+          type: string
+          enum:
+            - BUG
+            - PERFORMANCE
+            - USABILITY
+            - DEVELOPER
+            - MODERATION
+        rating:
+          type: number
+          minimum: 1
+          maximum: 5
+        gameId:
+          type: string
+          format: uuid
+        summary:
+          type: string
+          maxLength: 200
+        details:
+          type: string
+          maxLength: 4000
+      required:
+        - category
+        - summary

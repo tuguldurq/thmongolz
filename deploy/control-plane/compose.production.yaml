@@ -1,0 +1,35 @@
+services:
+  api:
+    image: ${API_IMAGE:-themongolz-api:local}
+    ports: !override
+      - '127.0.0.1:3000:3000'
+    build: null
+    env_file:
+      - ${APP_ENV_FILE:-/opt/themongolz/.env}
+    restart: unless-stopped
+
+  web:
+    image: ${WEB_IMAGE:-themongolz-web:local}
+    ports: !override
+      - '127.0.0.1:3001:3001'
+    build: null
+    env_file:
+      - ${APP_ENV_FILE:-/opt/themongolz/.env}
+    restart: unless-stopped
+
+  package-storage-init:
+    restart: 'no'
+
+  migrate:
+    image: ${API_IMAGE:-themongolz-api:local}
+    build: null
+    env_file:
+      - ${APP_ENV_FILE:-/opt/themongolz/.env}
+
+  postgres:
+    ports: !override []
+    restart: unless-stopped
+
+  redis:
+    ports: !override []
+    restart: unless-stopped

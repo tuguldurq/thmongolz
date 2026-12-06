@@ -1,0 +1,103 @@
+.beta-page {
+  overflow: hidden;
+}
+.beta-hero {
+  max-width: 850px;
+}
+.beta-hero h1 {
+  font-size: clamp(3.7rem, 8vw, 7rem);
+  line-height: 0.88;
+  margin: 0.8rem 0 1.5rem;
+}
+.beta-hero h1 span {
+  color: var(--acid);
+}
+.beta-hero p {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 720px;
+}
+.beta-grid {
+  align-items: start;
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: 1fr 0.8fr;
+  margin-top: 3rem;
+}
+.beta-application,
+.readiness-panel {
+  padding: 1.5rem;
+}
+.beta-application h2,
+.readiness-panel h2 {
+  font-size: 1.8rem;
+  margin: 0.35rem 0;
+}
+.beta-application > div > p {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  margin-bottom: 0.4rem;
+}
+.consent {
+  align-items: start;
+  display: flex;
+  font-weight: 400;
+  gap: 0.6rem;
+  line-height: 1.4;
+}
+.consent input {
+  margin-top: 0.15rem;
+  padding: 0;
+  width: auto;
+}
+.readiness-title {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+.readiness-panel > p {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin: 1rem 0 1.5rem;
+}
+.gate-list {
+  display: grid;
+}
+.gate {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: 22px 1fr;
+  padding: 1rem 0;
+}
+.gate svg {
+  color: var(--orange);
+  height: 18px;
+  width: 18px;
+}
+.gate:first-child {
+  border-top: 0;
+}
+.gate:has(svg.lucide-circle-check-big),
+.gate:has(svg.lucide-check-circle-2) svg {
+  color: var(--success);
+}
+.gate strong,
+.gate span {
+  display: block;
+}
+.gate strong {
+  font-size: 0.82rem;
+}
+.gate span {
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  margin-top: 0.25rem;
+}
+@media (max-width: 800px) {
+  .beta-grid {
+    grid-template-columns: 1fr;
+  }
+}

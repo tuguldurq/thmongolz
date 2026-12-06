@@ -1,0 +1,5 @@
+# Optional: /etc/themongolz/caddy.env.
+# Caddyfile renderer resolves these values before installation.
+WEB_DOMAIN=
+API_DOMAIN=
+ACME_EMAIL=

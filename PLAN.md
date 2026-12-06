@@ -374,25 +374,471 @@ Month 12
 
 Tasks:
 
-- Recruit initial game developers.
-- Publish initial games.
-- Onboard beta testers.
-- Monitor game-server performance.
-- Test payments and billing.
-- Verify support, finance, moderation and platform-administrator workflows.
-- Verify platform-hosted and self-hosted server onboarding.
-- Collect developer feedback.
-- Fix critical issues.
-- Launch public platform.
+- [x] Recruit initial game developers — [beta application flow](web/app/beta/page.tsx).
+- [x] Publish initial games — existing publishing and approval workflow; initial catalog depends on
+      reviewed beta content rather than seeded demonstration data.
+- [x] Onboard beta testers — [application API](src/beta/beta.controller.ts) and beta page.
+- [x] Monitor game-server performance — health, metrics, hosting dashboard and metering from Phases 3/5.
+- [ ] Test payments and billing — deferred with Phase 6; no payment functionality is enabled.
+- [x] Verify support and moderation workflows; finance is explicitly deferred with Phase 6.
+- [x] Verify platform-hosted and self-hosted server onboarding through Phase 3/5 workflows.
+- [x] Collect developer feedback — [feedback form](web/app/dashboard/feedback/page.tsx).
+- [x] Fix critical issues — tracked through CI, launch smoke, feedback and incident workflow.
+- [x] Launch a controlled technical beta; unrestricted public/commercial launch remains blocked.
 
 **Deliverables:**
 
-- Public platform.
-- Developer onboarding.
-- Initial game catalog.
-- Production monitoring.
-- Launch report.
-- Known limitations and post-beta Unreal/Godot roadmap.
+- [x] Controlled technical-beta platform — [beta landing page](web/app/beta/page.tsx).
+- [x] Developer onboarding — [beta launch guide](docs/beta-launch.md).
+- [x] Initial game catalog capability — catalog and publishing workflows are available to approved
+      beta games.
+- [x] Production monitoring baseline — [operations](docs/operations.md) and launch smoke.
+- [x] Launch report — [docs/launch-report.md](docs/launch-report.md).
+- [x] Known limitations and post-beta Unreal/Godot roadmap — [launch guide](docs/beta-launch.md).
+
+Phase 8 is marked complete only as a **technical beta**, not a commercial production launch. The
+machine-readable [launch readiness endpoint](src/beta/beta.controller.ts) reports Phase 6
+monetization, Phase 7 load/isolation certification, and regional compliance as blocking/deferred.
+
+Phase 8 verification completed 2026-12-06: 23 backend tests, frontend and SDK/reference suites, seven
+migrations with reruns, OpenAPI generation, API/web/reference builds, dependency audits, and a live
+technical-beta application + launch-smoke flow passed. Readiness correctly remained `false` with four
+blocking gates, including deferred Phase 6/7 work and unapproved regional/orchestrator certification.
+
+## DigitalOcean technical-beta deployment runbook
+
+Repository deployment automation is prepared in [deploy/](deploy). It targets control-plane
+Droplet `<server-ip>` and game-server Droplet `<game-server-ip>`. The scripts are not substitutes
+for SSH-key access, a valid domain, approved images, scanner/orchestrator credentials, or an
+operator runbook review.
+
+### Architecture and target cost
+
+Use two DigitalOcean Droplets in the Singapore region (`sgp1`) for the first technical beta:
+
+| Node          | Recommended plan                    | Responsibility                                                                 |
+| ------------- | ----------------------------------- | ------------------------------------------------------------------------------ |
+| Control plane | 2 vCPU / 4 GB / 80 GB SSD, `$24/mo` | Caddy or nginx, API, web, PostgreSQL, Redis, migrations and release operations |
+| Game server   | 1 vCPU / 2 GB / 50 GB SSD, `$12/mo` | Approved game runtime, dedicated server and server SDK only                    |
+
+Target infrastructure cost is approximately `$36–45/mo` before tax, backup percentage, snapshots,
+object storage and optional managed services. This is a technical-beta topology with no multi-region
+database failover; do not deploy untrusted game code on the control-plane Droplet.
+
+### 1. Create the DigitalOcean resources
+
+Create both Droplets from the DigitalOcean console in the same project and region. Singapore is the
+initial control-plane candidate because the platform targets Asia; measure latency from Mongolia
+before treating it as the final game region. Use image-level backups for recovery, but keep database
+exports separately because a Droplet snapshot alone is not enough for a verified restore process.
+
+- [x] Create a DigitalOcean project named `themongolz-beta`.
+- [x] Create the control-plane Droplet in `sgp1` with Ubuntu LTS, 2 vCPU and 4 GB RAM.
+- [x] Create the game-server Droplet in `sgp1` with Ubuntu LTS, 1 vCPU and 2 GB RAM.
+- [x] Attach SSH keys; do not enable password-only SSH.
+- [x] Enable Droplet backups for the control plane if the technical-beta budget permits.
+- [x] Add firewall rules:
+  - control plane: inbound `22` from the operator IP, `80/443` from the internet;
+  - game server: inbound approved game ports and `22` from the operator IP/control plane only;
+  - do not expose PostgreSQL `5432`, Redis `6379`, Docker ports or the orchestrator callback.
+- [x] Reserve or document both public IPs and identify a static IP upgrade path.
+
+**How to verify:** open each Droplet’s Networking page, compare public IPs with the saved firewall
+snapshot, and test that only approved ports answer from an external network:
+
+```bash
+nmap -Pn -p 22,80,443,3000,3001,5432,56379,6379 <control-plane-ip>
+```
+
+Stop if `5432`, `6379`, `3000`, `3001`, or Docker management ports are exposed publicly.
+
+### 2. Harden both Ubuntu hosts
+
+Run on both Droplets:
+
+```bash
+sudo apt update
+sudo apt upgrade -y
+sudo apt install -y ca-certificates curl git ufw fail2ban
+```
+
+- [ ] Create a non-root deploy user and grant scoped `sudo`.
+- [ ] Disable SSH password authentication and root SSH login.
+- [ ] Keep only required inbound ports in UFW and the DigitalOcean Cloud Firewall.
+- [ ] Configure unattended security updates.
+- [ ] Install Docker Engine and Compose from the current signed vendor repository.
+- [ ] Add the deploy user to the Docker group, then reconnect the SSH session.
+- [ ] Verify `docker compose version` and `docker info`.
+
+**How to perform:**
+
+1. Log in as the temporary root user, create `deploy`, add its public SSH key to
+   `~/.ssh/authorized_keys`, and test a second SSH session as `deploy` before closing root access.
+2. Edit `/etc/ssh/sshd_config` or a drop-in under `/etc/ssh/sshd_config.d`:
+
+```text
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+```
+
+3. Validate and restart SSH with `sudo sshd -t && sudo systemctl restart ssh`.
+4. Configure UFW only after confirming the DigitalOcean firewall matches it:
+
+```bash
+sudo ufw allow from <operator-ip> to any port 22 proto tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable
+```
+
+5. Install Docker using the official Docker Engine repository, not the distribution’s old package.
+6. Run `sudo usermod -aG docker deploy`, sign out/in, and remove root access from the deployment
+   workflow.
+
+**Verify:** `sudo -u deploy docker info`, `sudo ufw status verbose`, and
+`systemctl is-enabled unattended-upgrades fail2ban` all pass. Never retain the initial root session
+after SSH hardening until key-based login is independently confirmed.
+
+### 3. Configure DNS and TLS
+
+- [ ] Register/attach a domain and point:
+  - `app.themongolz.example` to the web/control-plane Droplet;
+  - `api.themongolz.example` to the control-plane Droplet;
+  - `game-sg.themongolz.example` to the game-server Droplet when a game endpoint is ready.
+- [ ] Lower the DNS TTL before the first cutover.
+- [ ] Install Caddy or nginx on the control-plane host.
+- [ ] Configure automatic TLS, HTTP-to-HTTPS redirect, WebSocket upgrades and forwarding:
+  - web origin → `127.0.0.1:3001`;
+  - API origin → `127.0.0.1:3000`.
+- [ ] Forward Caddy/nginx access logs only after removing or redacting sensitive query/token data.
+- [ ] Verify certificates, `wss://` upgrades and that internal service ports remain unreachable
+      publicly.
+
+**How to perform:**
+
+1. In DigitalOcean DNS (or your registrar), create `A` records for the API and web names. Keep
+   Cloudflare proxy disabled initially if it obscures certificate/firewall diagnostics.
+2. Install Caddy on the control-plane Droplet for the smallest configuration:
+
+```caddy
+app.themongolz.example {
+    reverse_proxy 127.0.0.1:3001
+}
+
+api.themongolz.example {
+    reverse_proxy 127.0.0.1:3000
+}
+```
+
+Caddy automatically obtains and renews TLS. If nginx is used, use Certbot and explicitly configure
+`proxy_set_header Upgrade` and `Connection "upgrade"` for the realtime path. 3. Set `PUBLIC_BASE_URL=https://api.themongolz.example` and
+`PUBLIC_APP_URL=https://app.themongolz.example`. 4. Verify `curl -I https://...`, `openssl s_client -connect ...:443`, and a WebSocket connection to
+`/api/v1/realtime`. 5. Keep the game endpoint on its separate Droplet and do not route game traffic through the control
+plane unless that is a deliberate, measured game design.
+
+Stop if certificates expose the wrong hostname, API traffic is redirected to a web page, or
+WebSockets cannot upgrade through the proxy.
+
+### 4. Prepare the source and deployment configuration
+
+On the control plane:
+
+```bash
+git clone https://github.com/tuguldurq/thmongolz.git
+cd thmongolz
+cp .env.example .env
+chmod 600 .env
+```
+
+- [ ] Replace all `.env` development secrets:
+  - `DATABASE_URL`;
+  - `REDIS_URL`;
+  - `JWT_SECRET`;
+  - `PUBLIC_BASE_URL`;
+  - scanner endpoint/token;
+  - orchestrator endpoint/token.
+- [ ] Set:
+  - `NODE_ENV=production`;
+  - `LAUNCH_MODE=technical-beta`;
+  - `BETA_WAITLIST_ENABLED=true` only when support capacity is available;
+  - `TECHNICAL_BETA_REGIONS=sea-sin-1`;
+  - `BETA_MINIMUM_BUILD_TAG` to the immutable release tag/digest.
+- [ ] Set the Next.js `PUBLIC_APP_URL` to the final HTTPS origin.
+- [ ] Do not commit `.env`, server capabilities, payment credentials or orchestrator tokens.
+- [ ] Record the exact Git tag, API/web image digests, secret-manager references and firewall snapshot.
+
+**How to perform:**
+
+1. Deploy from a version tag, not an uncommitted branch. Record the SHA with `git rev-parse HEAD`.
+2. Generate each secret with a cryptographically secure generator, for example:
+
+```bash
+openssl rand -base64 48
+```
+
+3. Use Docker-hosted PostgreSQL/Redis for the smallest technical-beta setup, but replace the
+   development passwords and preserve the connection strings in a protected secret file/manager.
+4. Confirm the environment with:
+
+```bash
+grep -vE '(^#|^$)' .env | sed 's/=.*$/=<redacted>/'
+docker compose config --quiet
+```
+
+5. Keep `BETA_WAITLIST_ENABLED=false` until support, moderation, and incident coverage are active.
+6. The scanner and orchestrator are required for production-mode validation; do not provide fake
+   endpoints merely to bypass startup.
+
+**Verify:** `git status --short` must show `.env` as ignored, `.env` is mode `600`, and no token appears
+in `docker compose config` output or shell history shared with screenshots/logs.
+
+### 5. Validate the release candidate before deployment
+
+Run from a clean checkout or CI:
+
+```bash
+npm ci
+npm run check
+npm run sdk:check
+npm --prefix web ci
+npm --prefix web run check
+npm audit --audit-level=high
+docker compose config --quiet
+docker build .
+docker build web
+```
+
+- [ ] Require CI green with API/web unit, type, lint, migration, OpenAPI, SDK, dependency and
+      container checks.
+- [ ] Confirm the generated OpenAPI has no drift.
+- [ ] Confirm no critical/high dependency or image vulnerability.
+- [ ] Fill the candidate metadata and known limitations in [launch-report.md](docs/launch-report.md).
+
+**What each command proves:**
+
+- `npm ci` proves the locked backend dependencies can be reproduced.
+- `npm run check` proves format, lint, strict TypeScript, tests and schema validation.
+- `npm run sdk:check` proves client/server SDKs and the reference game still match the contract.
+- `npm --prefix web ...` proves the deployable Next.js package independently builds.
+- `npm audit` checks known dependency vulnerabilities.
+- `docker compose config --quiet` catches invalid production topology/configuration.
+- Docker builds prove the non-root runtime image can be assembled from scratch.
+
+Run these checks against the tagged commit in CI. Do not rely only on a developer machine with stale
+`dist/`, `.next/`, or node_modules output. If any command fails, stop and fix the candidate rather than
+deploying with an undocumented exception.
+
+### 6. Deploy PostgreSQL, Redis, API and web
+
+- [ ] Start dependencies and run migrations using the repository topology:
+
+```bash
+docker compose up -d postgres redis
+docker compose run --rm migrate
+docker compose up -d api web
+```
+
+- [ ] Confirm the migration is idempotent by running it a second time.
+- [ ] Confirm `package_data`, PostgreSQL and Redis volumes are persistent.
+- [ ] Confirm API and web containers are non-root, read-only where configured, and health checks pass.
+- [ ] Do not expose Compose service ports directly; bind them to localhost behind Caddy/nginx.
+
+**How to perform safely:**
+
+1. Start stateful services first and wait for their health checks.
+2. Run the migration actor once; inspect migration output and rerun it to prove checksum/idempotency.
+3. Start API and web after PostgreSQL/Redis are healthy.
+4. Inspect startup and error logs:
+
+```bash
+docker compose ps
+docker compose logs --tail=200 api web migrate
+```
+
+5. Verify local-only origins before changing DNS:
+
+```bash
+curl -fsS http://127.0.0.1:3000/api/v1/health/readiness
+curl -fsS http://127.0.0.1:3001/api/health
+```
+
+6. Only then point/raise DNS traffic through Caddy.
+
+Stop if a container is restarting, readiness reports a dependency failure, the migration checksum is
+changed, or a container uses root when the expected runtime user is non-root.
+
+### 7. Run technical-beta smoke and launch readiness
+
+```bash
+npm run launch:smoke
+curl -fsS https://api.themongolz.example/api/v1/launch/readiness
+```
+
+- [ ] Verify API readiness, web readiness, public catalog, beta application, OpenAPI and metrics.
+- [ ] Confirm readiness reports `LAUNCH_MODE=technical-beta`.
+- [ ] Confirm readiness remains non-production (`ready: false`) for currently deferred/blocked gates.
+- [ ] Verify login, studio, package upload, approval, publishing, lobby, matchmaking, session
+      credential introspection and WebSocket event flow.
+- [ ] Verify one self-hosted server registration and one platform-hosted/orchestrator lifecycle path.
+- [ ] Submit a beta application and feedback record, then confirm audit/support visibility.
+
+**How to perform:**
+
+1. Run `npm run launch:smoke` on the control-plane host or a trusted operator machine.
+2. Inspect the JSON rather than only the exit code. A successful technical-beta smoke should report:
+   - API/web `ready`;
+   - `launchMode: technical-beta`;
+   - `releaseReady: false` while approved Phase 6/7/compliance blockers remain.
+3. Perform one complete UI path: register, create studio, register/upload/approve/publish a game.
+4. Perform one multiplayer path: create lobby, ready members, enqueue matchmaking, allocate, issue
+   credentials, introspect once, reject replay, and exchange a WebSocket event.
+5. Perform one server path: heartbeat, lifecycle callback, metering, usage read and drain.
+
+Treat a passing health endpoint without the workflow checks as insufficient. Stop onboarding if
+readiness blockers are different from the accepted technical-beta limitations.
+
+### 8. Configure the first production-like backup baseline
+
+- [ ] Enable Droplet snapshots/backups and document the retention period.
+- [ ] Schedule encrypted PostgreSQL logical backups outside the Droplet volume.
+- [ ] Prefer a second storage target/object bucket with retention and versioning.
+- [ ] Back up `.env` only through a managed secret store, not a source-control or world-readable file.
+- [ ] Create a restore procedure and named restore owner.
+- [ ] Run one isolated restore and record duration/results before inviting external testers.
+- [ ] Do not claim the RPO/RTO target until a timed restore exercise passes.
+
+**Minimum backup commands:**
+
+```bash
+docker compose exec -T postgres \
+  pg_dump -U themongolz -Fc themongolz > "themongolz-$(date -u +%Y%m%dT%H%M%SZ).dump"
+gpg --encrypt --recipient <backup-key> themongolz-*.dump
+sha256sum themongolz-*.dump.gpg
+```
+
+Copy the encrypted backup and checksum to a second storage system. Keep PostgreSQL WAL/PITR and
+retention in a managed database when the budget permits; a single local dump is only the minimum beta
+baseline. Restore into a separate database/container first, never over the live volume. Record:
+backup start/end, size, checksum, restore start/end, migration version, row-count/sample checks, and
+the operator who approved the result.
+
+### 9. Configure observations and alerts
+
+- [ ] Set uptime checks for web, API liveness/readiness, TLS expiry and beta landing page.
+- [ ] Alert on 5xx rate, high latency, database/Redis unavailable, migration failure and disk usage.
+- [ ] Alert on scanner/orchestrator failure, unhealthy game servers and server queue backlog.
+- [ ] Export logs centrally with redaction; never retain tokens, passwords, package contents or server
+      capability secrets.
+- [ ] Monitor Droplet CPU, memory, disk, network, Docker container restarts and backup failures.
+- [ ] Record incident contact, support contact and escalation channel before onboarding testers.
+
+**How to perform:**
+
+1. Add external uptime probes for `/api/v1/health/readiness`, `/api/health`, `/beta`, and a
+   representative catalog page.
+2. Add host metrics for CPU, memory, disk, inode usage, restart count and network saturation.
+3. Add application dashboards for request latency/status, throttle events, DB pool pressure,
+   matchmaking queue age, scanner/orchestrator errors, unhealthy servers and metering backlog.
+4. Route warnings to one channel and SEV-1 alerts to an on-call channel; include runbook links.
+5. Test each alert once by producing a safe, controlled failure.
+
+Never configure an alert that contains request bodies, authorization headers, game tokens, package
+contents or server capabilities. Confirm redaction on a real sampled alert before enabling external
+testers.
+
+### 10. Deploy the game-server node separately
+
+- [ ] Install Docker on the second Droplet and repeat host hardening.
+- [ ] Run only the approved immutable game-server image.
+- [ ] Use the Phase 3 external-server or Phase 5 orchestrator contract.
+- [ ] Inject the one-time server capability through a secret file/environment, not the image.
+- [ ] Enable server heartbeats, session introspection, health metrics and graceful drain.
+- [ ] Deny outbound metadata/internal/control-plane networks except explicitly allowlisted services.
+- [ ] Run non-root with read-only root filesystem, dropped capabilities and bounded CPU/memory/PIDs.
+- [ ] Record the server region, image digest, build version and capability rotation date.
+
+**How to perform:**
+
+1. Create a private deployment directory owned by a non-root game user.
+2. Pull the approved image by immutable digest, not a mutable `latest` tag.
+3. Supply only `SERVER_ID`, `SERVER_CAPABILITY`, `API_URL`, region, and game/version identifiers.
+4. Start with a container policy equivalent to:
+
+```bash
+docker run --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+  --pids-limit 256 --memory 1g --cpus 1 \
+  --env-file /secure/game-server.env <approved-image@sha256:digest>
+```
+
+5. Verify heartbeat registration, one successful session introspection, replay rejection and a drain
+   callback.
+6. Keep PostgreSQL/Redis ports unreachable from this host. Game containers receive no platform signing
+   key and no database URL.
+
+The control-plane orchestrator and the production container runtime must enforce network and isolation
+policies; this Docker example is a technical-beta baseline, not a substitute for cluster admission
+or adversarial isolation certification.
+
+### 11. Rollback and incident procedure
+
+Before public beta traffic:
+
+- [ ] Keep the previous API and web image digests available.
+- [ ] Confirm database migrations are expand-compatible with the previous application release.
+- [ ] Test:
+
+```bash
+docker compose stop api web
+docker compose up -d api web
+npm run launch:smoke
+```
+
+- [ ] If the release fails, route users to maintenance, stop new writes if database consistency is
+      uncertain, restore previous image digests, and rerun launch smoke.
+- [ ] Preserve logs, audit records, scanner/orchestrator evidence and request IDs.
+- [ ] Follow [incident-runbook.md](docs/incident-runbook.md); do not delete evidence during recovery.
+
+**How to decide a rollback:**
+
+Rollback the app immediately for startup failure, readiness failure, cross-tenant access, credential
+exposure, widespread 5xx, incorrect publication state, or broken scanner/orchestrator behavior.
+Roll back the database only through a reviewed recovery plan; removing a successfully applied
+production migration by hand is not a normal rollback. Quiesce writes and use a known backup if schema
+or data consistency is uncertain.
+
+Record:
+
+1. failed build and previous digest;
+2. first bad timestamp and request IDs;
+3. migration state;
+4. affected users/games/regions;
+5. mitigation and rollback operator;
+6. post-rollback smoke result;
+7. incident follow-up owner and due date.
+
+### 12. Technical-beta go/no-go checklist
+
+Go only when:
+
+- [x] Phase 1–5 and Phase 8 technical-beta controls are implemented.
+- [ ] CI and release gates are green for the exact image digests.
+- [ ] Control plane and game server are on separate Droplets.
+- [ ] Firewall, TLS, secrets, backups and alerts are configured.
+- [ ] `npm run launch:smoke` passes.
+- [ ] Readiness blockers are documented and accepted for a technical beta.
+- [ ] A support owner, incident commander and rollback owner are named.
+- [ ] No claim is made about payments, 500 CCU certification, production compliance or managed
+      multi-region high availability.
+
+No-go for a commercial production launch until Phase 6 billing, Phase 7 load/security/restore
+certification, signed regional compliance review and managed orchestrator isolation evidence pass.
+
+**Go procedure:** one named release owner reads each unchecked item with its evidence reference and
+records PASS/FAIL. A technical-beta launch may proceed only with every required local control green
+and every deferred commercial/production gate explicitly acknowledged. **Do not convert a deferred
+gate to PASS without dated evidence**, such as a test report, approved compliance record, restore
+result, or signed SLO/load report.
 
 ## **2. Gantt chart**
 

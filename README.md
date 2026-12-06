@@ -66,6 +66,13 @@ docker compose up --build
 See the [SDK integration guide](docs/sdk-guide.md) and
 [SDK compatibility policy](docs/sdk-compatibility.md).
 
+## Technical beta
+
+The Phase 8 release is a controlled technical beta, not a commercial public launch. Start at
+`http://localhost:3001/beta`, review machine-readable launch blockers at
+`http://localhost:3000/api/v1/launch/readiness`, and follow [docs/beta-launch.md](docs/beta-launch.md).
+Payments and Phase 7 production/load certification are intentionally unavailable.
+
 For host-based development, run `docker compose up postgres redis`, then `npm run db:migrate:dev`
 and `npm run start:dev`. Secrets in `.env.example` are local-only development values and must be
 replaced by a managed secret store outside development.

@@ -29,7 +29,8 @@
     "web:dev": "npm --prefix web run dev",
     "web:check": "npm --prefix web run check",
     "web:build": "npm --prefix web run build",
-    "sdk:check": "npm --prefix packages/sdk run check && npm --prefix packages/server-sdk run check && npm --prefix examples/turn-based-game run check"
+    "sdk:check": "npm --prefix packages/sdk run check && npm --prefix packages/server-sdk run check && npm --prefix examples/turn-based-game run check",
+    "launch:smoke": "node scripts/launch-smoke.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.6",

@@ -55,6 +55,11 @@ Dashboards and alerts begin in staging and production for:
 5. Validate game-independent smoke and database checks.
 6. Release the workload image and SBOM/provenance reference.
 
+For a technical beta, run `npm run launch:smoke` after both images become healthy. Review
+`/api/v1/launch/readiness` and attach its result plus the immutable image digests to the
+[launch report](launch-report.md). A release cannot claim production readiness while any blocking
+gate is `BLOCKED` or `DEFERRED`.
+
 The release workflow publishes an image. A platform-specific Kubernetes/managed-service manifest will
 be introduced in Phase 5 after the hosting provider and region are approved; production deployment
 remains blocked on such manifests and environment secrets, rather than silently deploying to an

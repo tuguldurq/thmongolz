@@ -1,6 +1,13 @@
 'use client';
 
-import { ArrowRight, Boxes, Gamepad2, ShieldCheck, UploadCloud } from 'lucide-react';
+import {
+  ArrowRight,
+  Boxes,
+  Gamepad2,
+  MessageSquareText,
+  ShieldCheck,
+  UploadCloud,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
@@ -123,6 +130,11 @@ export default function DashboardPage() {
           <ShieldCheck />
           <strong>Review submissions</strong>
           <span>Approve or reject validated versions.</span>
+        </Link>
+        <Link className="panel quick-card" href="/dashboard/feedback">
+          <MessageSquareText />
+          <strong>Send beta feedback</strong>
+          <span>Report bugs, performance, usability, or moderation issues.</span>
         </Link>
       </div>
     </>

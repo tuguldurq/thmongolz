@@ -19,10 +19,34 @@ const schema = z.object({
   JWT_SECRET: z.string().min(32).default('local-development-secret-change-me!'),
   PACKAGE_STORAGE_PATH: z.string().min(1).default('/tmp/themongolz-packages'),
   PACKAGE_MAX_SIZE_BYTES: z.coerce.number().int().min(1).max(1_073_741_824).default(104_857_600),
-  PACKAGE_SCANNER_ENDPOINT: z.url().optional(),
-  PACKAGE_SCANNER_TOKEN: z.string().min(16).optional(),
-  SERVER_ORCHESTRATOR_ENDPOINT: z.url().optional(),
-  SERVER_ORCHESTRATOR_TOKEN: z.string().min(16).optional(),
+  PACKAGE_SCANNER_ENDPOINT: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.url().optional(),
+  ),
+  PACKAGE_SCANNER_TOKEN: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().min(16).optional(),
+  ),
+  SERVER_ORCHESTRATOR_ENDPOINT: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.url().optional(),
+  ),
+  SERVER_ORCHESTRATOR_TOKEN: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().min(16).optional(),
+  ),
+  LAUNCH_MODE: z.enum(['development', 'technical-beta', 'production']).default('development'),
+  BETA_WAITLIST_ENABLED: z.enum(['true', 'false']).default('false'),
+  TECHNICAL_BETA_REGIONS: z
+    .string()
+    .default('sea-sin-1')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((region) => region.trim())
+        .filter(Boolean),
+    ),
+  BETA_MINIMUM_BUILD_TAG: z.string().min(1).default('unreleased'),
 });
 
 export type Environment = z.infer<typeof schema>;
@@ -37,6 +61,15 @@ export function validateEnvironment(input: Record<string, unknown>): Environment
     result.data.JWT_SECRET === 'local-development-secret-change-me!'
   ) {
     throw new Error('Invalid environment configuration: JWT_SECRET must be set in production');
+  }
+  if (
+    result.data.LAUNCH_MODE !== 'development' &&
+    result.data.NODE_ENV === 'production' &&
+    result.data.BETA_MINIMUM_BUILD_TAG === 'unreleased'
+  ) {
+    throw new Error(
+      'Invalid environment configuration: BETA_MINIMUM_BUILD_TAG is required for production launch mode',
+    );
   }
   if (
     result.data.NODE_ENV === 'production' &&

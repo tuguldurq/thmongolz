@@ -18,8 +18,11 @@ async function proxy(request: NextRequest, path: string[]): Promise<NextResponse
         : await request.arrayBuffer(),
     cache: 'no-store',
   };
-  const publicCatalogRequest = path[0] === 'catalog' && request.method === 'GET';
-  const response = publicCatalogRequest
+  const publicRequest =
+    (path[0] === 'catalog' && request.method === 'GET') ||
+    (path[0] === 'launch' && request.method === 'GET') ||
+    (path[0] === 'beta' && path[1] === 'applications' && request.method === 'POST');
+  const response = publicRequest
     ? await fetch(`${apiUrl}${target}`, init)
     : await authenticatedRequest(target, init);
   const body = await response.arrayBuffer();

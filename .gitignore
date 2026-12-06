@@ -7,6 +7,10 @@ coverage/
 !.env.example
 *.log
 .DS_Store
+/deploy/control-plane/.env.deploy
+/deploy/control-plane/.env
+/deploy/game-server/.env
+/deploy/control-plane/releases/
 web/.next/
 packages/*/dist/
 examples/*/dist/

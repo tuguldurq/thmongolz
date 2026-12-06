@@ -19,11 +19,25 @@ interface FinanceAudit {
   occurredAt: string;
 }
 
+interface BetaApplication {
+  id: string;
+  applicantType: string;
+  email: string;
+  displayName: string;
+  studioName: string | null;
+  gameSummary: string | null;
+  engine: string | null;
+  regionId: string | null;
+  status: string;
+  createdAt: string;
+}
+
 export default function AdminPage() {
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [finance, setFinance] = useState<FinanceAudit[]>([]);
+  const [applications, setApplications] = useState<BetaApplication[]>([]);
 
   useEffect(() => {
     void api<Approval[]>('admin/publishing/approvals')
@@ -32,6 +46,29 @@ export default function AdminPage() {
         setError(cause instanceof Error ? cause.message : 'Unable to load approvals'),
       );
   }, []);
+
+  async function loadApplications() {
+    setError('');
+    try {
+      setApplications(await api<BetaApplication[]>('admin/beta/applications'));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to load beta applications');
+    }
+  }
+
+  async function reviewApplication(application: BetaApplication, status: string) {
+    try {
+      await api(`admin/beta/applications/${application.id}/review`, {
+        method: 'POST',
+        body: body({ status, note: `Technical beta review: ${status.toLowerCase()}` }),
+      });
+      setApplications((current) =>
+        current.map((item) => (item.id === application.id ? { ...item, status } : item)),
+      );
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to review application');
+    }
+  }
 
   async function loadFinance() {
     setError('');
@@ -140,6 +177,66 @@ export default function AdminPage() {
               <tr>
                 <td colSpan={5} className="muted">
                   No versions are waiting for review.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <div className="dashboard-section-title">
+        <h2>Beta applications</h2>
+        <button className="button secondary" onClick={loadApplications}>
+          Load applications
+        </button>
+      </div>
+      <div className="panel table-panel">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Applicant</th>
+              <th>Type</th>
+              <th>Game/stack</th>
+              <th>Region</th>
+              <th>Status</th>
+              <th>Decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            {applications.map((application) => (
+              <tr key={application.id}>
+                <td>
+                  <strong>{application.displayName}</strong>
+                  <span>{application.email}</span>
+                </td>
+                <td>{application.applicantType}</td>
+                <td>
+                  <strong>{application.studioName || 'Independent'}</strong>
+                  <span>{application.engine || application.gameSummary || 'No summary'}</span>
+                </td>
+                <td>{application.regionId || 'Not selected'}</td>
+                <td>
+                  <span className="status pending">{application.status}</span>
+                </td>
+                <td className="review-actions">
+                  <button
+                    className="button"
+                    onClick={() => reviewApplication(application, 'APPROVED')}
+                  >
+                    Approve
+                  </button>
+                  <button
+                    className="button danger"
+                    onClick={() => reviewApplication(application, 'REJECTED')}
+                  >
+                    Reject
+                  </button>
+                </td>
+              </tr>
+            ))}
+            {!applications.length && (
+              <tr>
+                <td className="muted" colSpan={6}>
+                  Load pending beta applications to review them.
                 </td>
               </tr>
             )}
