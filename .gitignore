@@ -5,6 +5,7 @@ coverage/
 .env
 .env.*
 !.env.example
+!/deploy/control-plane/.env.deploy.example
 *.log
 .DS_Store
 /deploy/control-plane/.env.deploy
