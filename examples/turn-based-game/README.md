@@ -30,3 +30,35 @@ Package a real implementation with this manifest shape:
 - `multiplayer.serverAuthority`: `true`
 
 Use the exact published `gameId` and immutable `gameVersionId` returned by the publishing API.
+
+## DigitalOcean game-server image
+
+Build the reference game-server image from the repository root:
+
+```bash
+docker build \
+  -f examples/turn-based-game/Dockerfile \
+  -t ghcr.io/tuguldurq/thmongolz/game-server:v0.1.0 \
+  .
+```
+
+The container listens for TCP connections on `GAME_SERVER_PORT` (default `7777`) and provides:
+
+- `GET /health`;
+- `POST /sessions/accept`;
+- `GET /sessions/:sessionId`;
+- `POST /sessions/:sessionId/moves`.
+
+The release workflow builds and publishes this image automatically. To publish it manually:
+
+```bash
+docker push ghcr.io/tuguldurq/thmongolz/game-server:v0.1.0
+docker buildx imagetools inspect ghcr.io/tuguldurq/thmongolz/game-server:v0.1.0
+```
+
+The GitHub deployment job resolves the published image to its immutable digest and updates
+`GAME_SERVER_IMAGE` on the Droplet.
+
+Required runtime environment variables are `API_URL`, `SERVER_ID`, and `SERVER_CAPABILITY`. The
+`GAME_SERVER_PORT` and `GAME_HEALTH_INTERVAL_SECONDS` variables are optional and default to `7777`
+and `90`.

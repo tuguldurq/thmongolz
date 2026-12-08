@@ -1,4 +1,4 @@
-name: Release
+name: Release and deploy
 
 on:
   push:
@@ -12,14 +12,18 @@ permissions:
 jobs:
   image:
     runs-on: ubuntu-latest
-    environment: production
     strategy:
       matrix:
         include:
           - name: api
             context: .
+            dockerfile: Dockerfile
           - name: web
             context: web
+            dockerfile: Dockerfile
+          - name: game-server
+            context: .
+            dockerfile: examples/turn-based-game/Dockerfile
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -36,9 +40,11 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=sha
-      - uses: docker/build-push-action@v6
+      - id: build
+        uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
           push: true
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
@@ -46,3 +52,266 @@ jobs:
           cache-to: type=gha,mode=max
           provenance: true
           sbom: true
+      - run: printf '%s\n' "$IMAGE_DIGEST" > "${{ matrix.name }}.digest"
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-digest-${{ matrix.name }}
+          path: ${{ matrix.name }}.digest
+          retention-days: 30
+
+  deploy:
+    name: Deploy control plane to production
+    if: vars.ENABLE_PRODUCTION_DEPLOY == 'true'
+    needs: image
+    runs-on: ${{ vars.PRODUCTION_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    environment: control-plane-production
+    concurrency:
+      group: production-control-plane
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+      DEPLOY_APP_DIR: ${{ vars.DEPLOY_APP_DIR || '/opt/themongolz' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: image-digest-*
+          merge-multiple: true
+      - name: Resolve immutable images
+        env:
+          REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          api_digest="$(cat api.digest)"
+          web_digest="$(cat web.digest)"
+          [[ "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]
+          [[ "${api_digest}" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "${web_digest}" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "API_IMAGE=ghcr.io/${REPOSITORY}/api@${api_digest}" >> "$GITHUB_ENV"
+          echo "WEB_IMAGE=ghcr.io/${REPOSITORY}/web@${web_digest}" >> "$GITHUB_ENV"
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_PRIVATE_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+          test -s "$HOME/.ssh/deploy_key"
+          test -s "$HOME/.ssh/known_hosts"
+          [[ "${DEPLOY_HOST}" =~ ^[0-9A-Za-z._:-]+$ ]]
+          [[ "${DEPLOY_USER}" =~ ^[0-9A-Za-z._-]+$ ]]
+          [[ "${DEPLOY_PORT:-22}" =~ ^[0-9]+$ ]]
+          [[ "${DEPLOY_APP_DIR}" =~ ^/[0-9A-Za-z/._-]+$ ]]
+      - name: Back up and deploy
+        env:
+          GIT_SHA: ${{ github.sha }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          port="${DEPLOY_PORT:-22}"
+          ssh \
+            -i "$HOME/.ssh/deploy_key" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -p "$port" \
+            -l "$DEPLOY_USER" \
+            "$DEPLOY_HOST" \
+            bash -s -- "$DEPLOY_APP_DIR" "$GIT_SHA" "$RELEASE_TAG" "$API_IMAGE" "$WEB_IMAGE" <<'REMOTE'
+          set -euo pipefail
+
+          app_dir="$1"
+          git_sha="$2"
+          release_tag="$3"
+          api_image="$4"
+          web_image="$5"
+
+          case "${app_dir}" in
+            /*) ;;
+            *) echo "DEPLOY_APP_DIR must be absolute" >&2; exit 1 ;;
+          esac
+          case "${git_sha}" in
+            *[!0-9a-f]*|'') echo "Invalid commit SHA" >&2; exit 1 ;;
+          esac
+          case "${api_image}" in
+            *[[:space:]]*) echo "Invalid API image reference" >&2; exit 1 ;;
+          esac
+          case "${web_image}" in
+            *[[:space:]]*) echo "Invalid web image reference" >&2; exit 1 ;;
+          esac
+
+          cd "${app_dir}"
+          test -f .env
+          test -f .env.deploy
+
+          deploy_tmp="$(mktemp "${app_dir}/.env.deploy.XXXXXX")"
+          trap 'rm -f "${deploy_tmp}"' EXIT
+          awk \
+            -v git_sha="${git_sha}" \
+            -v release_tag="${release_tag}" \
+            -v api_image="${api_image}" \
+            -v web_image="${web_image}" '
+              /^GIT_REF=/ { print "GIT_REF=" git_sha; git_ref=1; next }
+              /^RELEASE_TAG=/ { print "RELEASE_TAG=" release_tag; release=1; next }
+              /^API_IMAGE=/ { print "API_IMAGE=" api_image; api=1; next }
+              /^WEB_IMAGE=/ { print "WEB_IMAGE=" web_image; web=1; next }
+              { print }
+              END {
+                if (!git_ref) print "GIT_REF=" git_sha
+                if (!release) print "RELEASE_TAG=" release_tag
+                if (!api) print "API_IMAGE=" api_image
+                if (!web) print "WEB_IMAGE=" web_image
+              }
+            ' .env.deploy > "${deploy_tmp}"
+          chmod 600 "${deploy_tmp}"
+          mv "${deploy_tmp}" .env.deploy
+          trap - EXIT
+
+          bash deploy/control-plane/backup-database.sh
+          bash deploy/control-plane/deploy.sh
+          bash deploy/control-plane/verify.sh
+          REMOTE
+
+  deploy-game-server:
+    name: Deploy game server to production
+    if: vars.ENABLE_GAME_SERVER_DEPLOY == 'true'
+    needs: image
+    runs-on: ${{ vars.GAME_SERVER_PRODUCTION_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    environment: game-server-production
+    concurrency:
+      group: production-game-server
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      GAME_SERVER_DEPLOY_HOST: ${{ secrets.GAME_SERVER_DEPLOY_HOST }}
+      GAME_SERVER_DEPLOY_USER: ${{ secrets.GAME_SERVER_DEPLOY_USER }}
+      GAME_SERVER_DEPLOY_PORT: ${{ secrets.GAME_SERVER_DEPLOY_PORT }}
+      GAME_SERVER_DEPLOY_APP_DIR: ${{ vars.GAME_SERVER_DEPLOY_APP_DIR || '/opt/themongolz-game' }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: image-digest-game-server
+      - name: Resolve immutable game-server image
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          game_server_digest="$(cat game-server.digest)"
+          [[ "${game_server_digest}" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "GAME_SERVER_IMAGE=ghcr.io/${REPOSITORY}/game-server@${game_server_digest}" >> "$GITHUB_ENV"
+      - name: Configure SSH
+        env:
+          GAME_SERVER_DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.GAME_SERVER_DEPLOY_SSH_PRIVATE_KEY }}
+          GAME_SERVER_DEPLOY_KNOWN_HOSTS: ${{ secrets.GAME_SERVER_DEPLOY_KNOWN_HOSTS }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$GAME_SERVER_DEPLOY_SSH_PRIVATE_KEY" > "$HOME/.ssh/game_server_key"
+          printf '%s\n' "$GAME_SERVER_DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/game_server_known_hosts"
+          chmod 600 "$HOME/.ssh/game_server_key" "$HOME/.ssh/game_server_known_hosts"
+          test -s "$HOME/.ssh/game_server_key"
+          test -s "$HOME/.ssh/game_server_known_hosts"
+          [[ "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]
+          [[ "${GAME_SERVER_DEPLOY_HOST}" =~ ^[0-9A-Za-z._:-]+$ ]]
+          [[ "${GAME_SERVER_DEPLOY_USER}" =~ ^[0-9A-Za-z._-]+$ ]]
+          [[ "${GAME_SERVER_DEPLOY_PORT:-22}" =~ ^[0-9]+$ ]]
+          [[ "${GAME_SERVER_DEPLOY_APP_DIR}" =~ ^/[0-9A-Za-z/._-]+$ ]]
+          [[ "${GAME_SERVER_IMAGE}" =~ ^[^[:space:]]+@sha256:[0-9a-f]{64}$ ]]
+      - name: Deploy game server
+        env:
+          GIT_SHA: ${{ github.sha }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          port="${GAME_SERVER_DEPLOY_PORT:-22}"
+          ssh \
+            -i "$HOME/.ssh/game_server_key" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/game_server_known_hosts" \
+            -p "$port" \
+            -l "$GAME_SERVER_DEPLOY_USER" \
+            "$GAME_SERVER_DEPLOY_HOST" \
+            bash -s -- \
+              "$GAME_SERVER_DEPLOY_APP_DIR" \
+              "$GIT_SHA" \
+              "$RELEASE_TAG" \
+              "$GAME_SERVER_IMAGE" <<'REMOTE'
+          set -euo pipefail
+
+          app_dir="$1"
+          git_sha="$2"
+          release_tag="$3"
+          game_server_image="$4"
+
+          case "${app_dir}" in
+            /*) ;;
+            *) echo "GAME_SERVER_DEPLOY_APP_DIR must be absolute" >&2; exit 1 ;;
+          esac
+          case "${git_sha}" in
+            *[!0-9a-f]*|'') echo "Invalid commit SHA" >&2; exit 1 ;;
+          esac
+          case "${release_tag}" in
+            v*) ;;
+            *) echo "Invalid release tag" >&2; exit 1 ;;
+          esac
+          [[ "${game_server_image}" =~ ^[^[:space:]]+@sha256:[0-9a-f]{64}$ ]]
+
+          cd "${app_dir}"
+          test -f .env
+          test -f deploy/game-server/compose.yaml
+
+          git fetch --all --tags --prune
+          git checkout --detach "${git_sha}"
+
+          deploy_tmp="$(mktemp "${app_dir}/.env.XXXXXX")"
+          trap 'rm -f "${deploy_tmp}"' EXIT
+          awk -v image="${game_server_image}" '
+            /^GAME_SERVER_IMAGE=/ { print "GAME_SERVER_IMAGE=" image; found=1; next }
+            { print }
+            END { if (!found) print "GAME_SERVER_IMAGE=" image }
+          ' .env > "${deploy_tmp}"
+          chmod 600 "${deploy_tmp}"
+          mv "${deploy_tmp}" .env
+          trap - EXIT
+
+          docker compose \
+            -f deploy/game-server/compose.yaml \
+            config --quiet
+          docker compose \
+            -f deploy/game-server/compose.yaml \
+            pull game-server
+          docker compose \
+            -f deploy/game-server/compose.yaml \
+            up -d --no-build game-server
+          docker compose \
+            -f deploy/game-server/compose.yaml \
+            ps game-server
+
+          container_id="$(docker compose \
+            -f deploy/game-server/compose.yaml \
+            ps -q game-server)"
+          test -n "${container_id}"
+          test "$(docker inspect --format '{{.State.Running}}' "${container_id}")" = "true"
+
+          mkdir -p "${app_dir}/releases"
+          release_record="${app_dir}/releases/$(date -u +%Y%m%dT%H%M%SZ).env"
+          {
+            echo "GIT_SHA=${git_sha}"
+            echo "GIT_REF=${release_tag}"
+            echo "GAME_SERVER_IMAGE=${game_server_image}"
+            echo "DEPLOYED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } > "${release_record}"
+          chmod 0640 "${release_record}"
+          echo "Deployed game server ${release_tag} using ${game_server_image}"
+          REMOTE
