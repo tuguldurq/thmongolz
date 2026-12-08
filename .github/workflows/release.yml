@@ -20,7 +20,7 @@ jobs:
             dockerfile: Dockerfile
           - name: web
             context: web
-            dockerfile: Dockerfile
+            dockerfile: web/Dockerfile
           - name: game-server
             context: .
             dockerfile: examples/turn-based-game/Dockerfile
