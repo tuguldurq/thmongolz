@@ -44,6 +44,8 @@ services:
       args:
         API_URL: http://api:3000/api/v1
     environment:
+      PORT: '3001'
+      HOSTNAME: 0.0.0.0
       API_URL: http://api:3000/api/v1
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:3001}
     ports:
