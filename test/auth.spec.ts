@@ -1,5 +1,8 @@
+import { VERSION_NEUTRAL } from '@nestjs/common';
+import { VERSION_METADATA } from '@nestjs/common/constants';
 import { ConfigService } from '@nestjs/config';
 import { describe, expect, it } from 'vitest';
+import { AuthController } from '../src/auth/auth.controller';
 import { PasswordService } from '../src/auth/password.service';
 import { TokenService } from '../src/auth/token.service';
 import { validateEnvironment } from '../src/config/env';
@@ -9,6 +12,15 @@ const environment = validateEnvironment({
   REDIS_URL: 'redis://localhost:6379',
   PUBLIC_BASE_URL: 'https://api.example.test',
   JWT_SECRET: 'test-secret-that-is-long-enough-32',
+});
+
+describe('AuthController', () => {
+  it('keeps authentication available at versioned and legacy neutral routes', () => {
+    expect(Reflect.getMetadata(VERSION_METADATA, AuthController)).toEqual([
+      '1',
+      VERSION_NEUTRAL,
+    ]);
+  });
 });
 
 describe('PasswordService', () => {

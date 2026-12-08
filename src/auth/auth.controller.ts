@@ -1,4 +1,5 @@
 import {
+  VERSION_NEUTRAL,
   Body,
   Controller,
   Delete,
@@ -26,7 +27,7 @@ import {
 import { AuthenticatedPrincipal } from './auth.types';
 import { IdentityService } from './identity.service';
 
-@Controller({ path: 'auth', version: '1' })
+@Controller({ path: 'auth', version: ['1', VERSION_NEUTRAL] })
 export class AuthController {
   constructor(private readonly identity: IdentityService) {}
 

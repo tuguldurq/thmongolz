@@ -1,9 +1,10 @@
 import { cookies } from 'next/headers';
+import { normalizeApiUrl } from './api-url';
 
 export const ACCESS_COOKIE = 'tmz_access';
 export const REFRESH_COOKIE = 'tmz_refresh';
 
-export const apiUrl = process.env.API_URL ?? 'http://api:3000/api/v1';
+export const apiUrl = normalizeApiUrl();
 
 export async function setSession(session: {
   accessToken: string;

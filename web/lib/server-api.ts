@@ -1,6 +1,7 @@
+import { normalizeApiUrl } from './api-url';
 import { Game } from './types';
 
-export const publicApiUrl = process.env.API_URL ?? 'http://api:3000/api/v1';
+export const publicApiUrl = normalizeApiUrl();
 
 export async function fetchCatalog(search = ''): Promise<{ items: Game[] }> {
   const response = await fetch(
