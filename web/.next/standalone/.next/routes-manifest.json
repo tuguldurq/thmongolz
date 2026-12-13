@@ -72,6 +72,14 @@
         "nxtPid": "nxtPid"
       },
       "namedRegex": "^/games/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/games/[id]/play",
+      "regex": "^/games/([^/]+?)/play(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/games/(?<nxtPid>[^/]+?)/play(?:/)?$"
     }
   ],
   "staticRoutes": [
@@ -130,6 +138,12 @@
       "namedRegex": "^/api/session(?:/)?$"
     },
     {
+      "page": "/beta",
+      "regex": "^/beta(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/beta(?:/)?$"
+    },
+    {
       "page": "/catalog",
       "regex": "^/catalog(?:/)?$",
       "routeKeys": {},
@@ -148,6 +162,12 @@
       "namedRegex": "^/dashboard/admin(?:/)?$"
     },
     {
+      "page": "/dashboard/feedback",
+      "regex": "^/dashboard/feedback(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/feedback(?:/)?$"
+    },
+    {
       "page": "/dashboard/games",
       "regex": "^/dashboard/games(?:/)?$",
       "routeKeys": {},
@@ -158,6 +178,12 @@
       "regex": "^/dashboard/games/new(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/dashboard/games/new(?:/)?$"
+    },
+    {
+      "page": "/dashboard/hosting",
+      "regex": "^/dashboard/hosting(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/hosting(?:/)?$"
     },
     {
       "page": "/dashboard/profile",

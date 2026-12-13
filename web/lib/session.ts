@@ -12,7 +12,10 @@ export async function setSession(session: {
   expiresIn: number;
 }): Promise<void> {
   const store = await cookies();
-  const secure = process.env.NODE_ENV === 'production';
+  const secure =
+    process.env.SESSION_COOKIE_SECURE === undefined
+      ? process.env.NODE_ENV === 'production'
+      : process.env.SESSION_COOKIE_SECURE === 'true';
   store.set(ACCESS_COOKIE, session.accessToken, {
     httpOnly: true,
     secure,
@@ -67,12 +70,15 @@ export async function authenticatedRequest(
   if (!accessToken) accessToken = (await refreshSession()) ?? undefined;
   if (!accessToken) return new Response(null, { status: 401 });
 
-  const request = (token: string) =>
-    fetch(`${apiUrl}${path}`, {
+  const request = (token: string) => {
+    const headers = new Headers(init.headers);
+    headers.set('authorization', `Bearer ${token}`);
+    return fetch(`${apiUrl}${path}`, {
       ...init,
-      headers: { ...init.headers, authorization: `Bearer ${token}` },
+      headers,
       cache: 'no-store',
     });
+  };
   let response = await request(accessToken);
   if (response.status === 401) {
     const refreshed = await refreshSession();

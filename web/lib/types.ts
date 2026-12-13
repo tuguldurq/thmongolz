@@ -27,7 +27,7 @@ export interface Game {
   category: string | null;
   tags: string[];
   publishedVersionId: string | null;
-  publishedVersion?: { version: string; platforms: string[] } | null;
+  publishedVersion?: { id?: string; version: string; platforms: string[] } | null;
   createdAt: string;
   updatedAt: string;
 }

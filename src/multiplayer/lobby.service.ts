@@ -9,7 +9,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { PoolClient } from 'pg';
 import { DatabaseService } from '../infrastructure/database.service';
 import { PackageManifest } from '../publishing/package-manifest';
-import { CreateLobbyDto, JoinLobbyDto, LobbyReadyDto } from './multiplayer.dto';
+import { CreateLobbyDto, JoinLobbyDto, LobbyProgressDto, LobbyReadyDto } from './multiplayer.dto';
 import { RedisCoordinationService } from './redis-coordination.service';
 
 interface PublishedVersionRow {
@@ -39,6 +39,11 @@ interface LobbyMemberRow {
   username: string;
   display_name: string;
   joined_at: Date;
+  score: string;
+  lines: number;
+  level: number;
+  board: number[][] | null;
+  finished_at: Date | null;
 }
 
 @Injectable()
@@ -193,11 +198,78 @@ export class LobbyService {
     return this.lobbyState(this.database, lobby);
   }
 
+  async start(lobbyId: string, accountId: string): Promise<unknown> {
+    return this.coordination.withLock(`lobby:${lobbyId}`, 10, () =>
+      this.database.transaction(async (client) => {
+        const lobby = await this.requireLobby(client, lobbyId);
+        if (lobby.owner_account_id !== accountId) {
+          throw new ForbiddenException('Only the lobby owner can start the game');
+        }
+        const members = await client.query<{ count: string; ready: string }>(
+          `SELECT count(*)::text AS count,
+                  count(*) FILTER (WHERE status = 'READY')::text AS ready
+           FROM lobby_members
+           WHERE lobby_id = $1 AND status <> 'LEFT'`,
+          [lobbyId],
+        );
+        if (
+          Number(members.rows[0]?.count ?? 0) !== lobby.max_players ||
+          Number(members.rows[0]?.ready ?? 0) !== lobby.max_players
+        ) {
+          throw new ConflictException('All players must be present and ready');
+        }
+        await client.query(
+          `UPDATE lobbies
+           SET status = 'ACTIVE', updated_at = now()
+           WHERE id = $1 AND status = 'OPEN'`,
+          [lobbyId],
+        );
+        return this.lobbyState(client, { ...lobby, status: 'ACTIVE' });
+      }),
+    );
+  }
+
+  async progress(lobbyId: string, accountId: string, dto: LobbyProgressDto): Promise<unknown> {
+    if (
+      dto.board.length > 20 ||
+      dto.board.some(
+        (row) =>
+          !Array.isArray(row) ||
+          row.length !== 10 ||
+          row.some((cell) => !Number.isInteger(cell) || cell < 0 || cell > 7),
+      )
+    ) {
+      throw new BadRequestException('Board must be a valid Tetris state');
+    }
+    const lobby = await this.requireLobby(this.database, lobbyId);
+    if (lobby.status !== 'ACTIVE') throw new ConflictException('Lobby is not active');
+    const result = await this.database.query(
+      `UPDATE lobby_members
+       SET score = $3, lines = $4, level = $5, board = $6::jsonb,
+           finished_at = CASE WHEN $7::boolean THEN COALESCE(finished_at, now()) ELSE null END,
+           updated_at = now()
+       WHERE lobby_id = $1 AND account_id = $2 AND status <> 'LEFT'
+       RETURNING account_id`,
+      [
+        lobbyId,
+        accountId,
+        dto.score,
+        dto.lines,
+        dto.level,
+        JSON.stringify(dto.board),
+        dto.finished,
+      ],
+    );
+    if (!result.rows[0]) throw new NotFoundException('Lobby membership not found');
+    return this.lobbyState(this.database, lobby);
+  }
+
   private async lobbyState(
     client: DatabaseService | PoolClient,
     lobby: LobbyRow,
   ): Promise<unknown> {
-    const sql = `SELECT m.account_id, m.status, m.joined_at, a.username, a.display_name
+    const sql = `SELECT m.account_id, m.status, m.joined_at, m.score, m.lines, m.level,
+                        m.board, m.finished_at, a.username, a.display_name
        FROM lobby_members m
        JOIN accounts a ON a.id = m.account_id
        WHERE m.lobby_id = $1 AND m.status <> 'LEFT'
@@ -214,6 +286,11 @@ export class LobbyService {
         displayName: member.display_name,
         status: member.status,
         joinedAt: member.joined_at,
+        score: Number(member.score),
+        lines: member.lines,
+        level: member.level,
+        board: member.board,
+        finishedAt: member.finished_at,
       })),
     };
   }

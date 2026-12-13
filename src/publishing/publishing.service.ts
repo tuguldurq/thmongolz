@@ -323,7 +323,11 @@ export class PublishingService {
       items: result.rows.map((row) => ({
         ...this.publicCatalogGame(row),
         publishedVersion: row.version
-          ? { version: row.version, platforms: row.manifest?.platforms ?? [] }
+          ? {
+              id: row.published_version_id,
+              version: row.version,
+              platforms: row.manifest?.platforms ?? [],
+            }
           : null,
       })),
     };
@@ -346,7 +350,11 @@ export class PublishingService {
     return {
       ...this.publicCatalogGame(row),
       publishedVersion: row.version
-        ? { version: row.version, platforms: row.manifest?.platforms ?? [] }
+        ? {
+            id: row.published_version_id,
+            version: row.version,
+            platforms: row.manifest?.platforms ?? [],
+          }
         : null,
     };
   }

@@ -1,11 +1,24 @@
 [
   {
-    "route": "/dashboard/games/[id]",
-    "firstLoadUncompressedJsBytes": 479693,
+    "route": "/games/[id]/play",
+    "firstLoadUncompressedJsBytes": 484904,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
-      ".next/static/chunks/2v603qkqc6fq8.js",
-      ".next/static/chunks/3hnmjupwbqbrg.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/21zfnkusoup4a.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/2kditb2q_1a8m.js",
+      ".next/static/chunks/3f59deov-4q1z.js",
+      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
+    ]
+  },
+  {
+    "route": "/dashboard/hosting",
+    "firstLoadUncompressedJsBytes": 483214,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/1b0_n4925m_n6.js",
+      ".next/static/chunks/1u26hn33hf-kd.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
       ".next/static/chunks/2kditb2q_1a8m.js",
@@ -15,11 +28,25 @@
   },
   {
     "route": "/dashboard/admin",
-    "firstLoadUncompressedJsBytes": 479591,
+    "firstLoadUncompressedJsBytes": 482393,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
-      ".next/static/chunks/2v603qkqc6fq8.js",
-      ".next/static/chunks/0icnyus2fisej.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/1b0_n4925m_n6.js",
+      ".next/static/chunks/357drf7esnh08.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/2kditb2q_1a8m.js",
+      ".next/static/chunks/3f59deov-4q1z.js",
+      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
+    ]
+  },
+  {
+    "route": "/dashboard/games/[id]",
+    "firstLoadUncompressedJsBytes": 480467,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/1b0_n4925m_n6.js",
+      ".next/static/chunks/3hnmjupwbqbrg.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
       ".next/static/chunks/2kditb2q_1a8m.js",
@@ -29,10 +56,10 @@
   },
   {
     "route": "/dashboard/studios",
-    "firstLoadUncompressedJsBytes": 479356,
+    "firstLoadUncompressedJsBytes": 480130,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
-      ".next/static/chunks/2v603qkqc6fq8.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/1b0_n4925m_n6.js",
       ".next/static/chunks/3yntb3v5elf8u.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
@@ -43,11 +70,11 @@
   },
   {
     "route": "/dashboard",
-    "firstLoadUncompressedJsBytes": 478623,
+    "firstLoadUncompressedJsBytes": 479865,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
-      ".next/static/chunks/2v603qkqc6fq8.js",
-      ".next/static/chunks/3q5d4xw9h-grd.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/1b0_n4925m_n6.js",
+      ".next/static/chunks/2ojzn7epf5b6f.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
       ".next/static/chunks/2kditb2q_1a8m.js",
@@ -57,10 +84,10 @@
   },
   {
     "route": "/dashboard/games/new",
-    "firstLoadUncompressedJsBytes": 477385,
+    "firstLoadUncompressedJsBytes": 478159,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
-      ".next/static/chunks/2v603qkqc6fq8.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/1b0_n4925m_n6.js",
       ".next/static/chunks/3es80r_17-6-l.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
@@ -70,11 +97,25 @@
     ]
   },
   {
-    "route": "/dashboard/games",
-    "firstLoadUncompressedJsBytes": 476551,
+    "route": "/dashboard/feedback",
+    "firstLoadUncompressedJsBytes": 477700,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
-      ".next/static/chunks/2v603qkqc6fq8.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/1b0_n4925m_n6.js",
+      ".next/static/chunks/2bydb6772wlz0.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/2kditb2q_1a8m.js",
+      ".next/static/chunks/3f59deov-4q1z.js",
+      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
+    ]
+  },
+  {
+    "route": "/dashboard/games",
+    "firstLoadUncompressedJsBytes": 477325,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/1b0_n4925m_n6.js",
       ".next/static/chunks/3_ybil6dzk9tf.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
@@ -85,10 +126,10 @@
   },
   {
     "route": "/dashboard/profile",
-    "firstLoadUncompressedJsBytes": 476175,
+    "firstLoadUncompressedJsBytes": 476949,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
-      ".next/static/chunks/2v603qkqc6fq8.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/1b0_n4925m_n6.js",
       ".next/static/chunks/00om9rx680c6z.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
@@ -98,10 +139,23 @@
     ]
   },
   {
-    "route": "/login",
-    "firstLoadUncompressedJsBytes": 473681,
+    "route": "/beta",
+    "firstLoadUncompressedJsBytes": 476194,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/0eoe2prrkdu7y.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/2kditb2q_1a8m.js",
+      ".next/static/chunks/3f59deov-4q1z.js",
+      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
+    ]
+  },
+  {
+    "route": "/login",
+    "firstLoadUncompressedJsBytes": 473751,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/3y_3f2foi8s2i.js",
       ".next/static/chunks/1vxpgl28rqykc.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
@@ -112,9 +166,9 @@
   },
   {
     "route": "/register",
-    "firstLoadUncompressedJsBytes": 473681,
+    "firstLoadUncompressedJsBytes": 473751,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
       ".next/static/chunks/1vxpgl28rqykc.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
@@ -125,9 +179,9 @@
   },
   {
     "route": "/forgot-password",
-    "firstLoadUncompressedJsBytes": 472519,
+    "firstLoadUncompressedJsBytes": 472589,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
       ".next/static/chunks/035b2ikgdmj4-.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
@@ -138,9 +192,9 @@
   },
   {
     "route": "/reset-password",
-    "firstLoadUncompressedJsBytes": 472519,
+    "firstLoadUncompressedJsBytes": 472589,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
       ".next/static/chunks/035b2ikgdmj4-.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
@@ -151,9 +205,9 @@
   },
   {
     "route": "/verify-email",
-    "firstLoadUncompressedJsBytes": 472519,
+    "firstLoadUncompressedJsBytes": 472589,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
       ".next/static/chunks/035b2ikgdmj4-.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
@@ -163,10 +217,23 @@
     ]
   },
   {
-    "route": "/",
-    "firstLoadUncompressedJsBytes": 470007,
+    "route": "/games/[id]",
+    "firstLoadUncompressedJsBytes": 470700,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/3xnxhx5rg_yj8.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/2kditb2q_1a8m.js",
+      ".next/static/chunks/3f59deov-4q1z.js",
+      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
+    ]
+  },
+  {
+    "route": "/",
+    "firstLoadUncompressedJsBytes": 470077,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/3y_3f2foi8s2i.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
       ".next/static/chunks/2kditb2q_1a8m.js",
@@ -176,9 +243,9 @@
   },
   {
     "route": "/_not-found",
-    "firstLoadUncompressedJsBytes": 470007,
+    "firstLoadUncompressedJsBytes": 470077,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
       ".next/static/chunks/2kditb2q_1a8m.js",
@@ -188,9 +255,9 @@
   },
   {
     "route": "/catalog",
-    "firstLoadUncompressedJsBytes": 470007,
+    "firstLoadUncompressedJsBytes": 470077,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
       ".next/static/chunks/2kditb2q_1a8m.js",
@@ -200,21 +267,9 @@
   },
   {
     "route": "/developers",
-    "firstLoadUncompressedJsBytes": 470007,
+    "firstLoadUncompressedJsBytes": 470077,
     "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
-      ".next/static/chunks/3b2e2hlmp0878.js",
-      ".next/static/chunks/2mq-pu4_mzyzw.js",
-      ".next/static/chunks/2kditb2q_1a8m.js",
-      ".next/static/chunks/3f59deov-4q1z.js",
-      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
-    ]
-  },
-  {
-    "route": "/games/[id]",
-    "firstLoadUncompressedJsBytes": 470007,
-    "firstLoadChunkPaths": [
-      ".next/static/chunks/0bguiy79wdlfc.js",
+      ".next/static/chunks/3y_3f2foi8s2i.js",
       ".next/static/chunks/3b2e2hlmp0878.js",
       ".next/static/chunks/2mq-pu4_mzyzw.js",
       ".next/static/chunks/2kditb2q_1a8m.js",

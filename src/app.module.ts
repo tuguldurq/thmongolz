@@ -19,6 +19,7 @@ import { IdempotencyModule } from './common/idempotency/idempotency.module';
 import { MultiplayerModule } from './multiplayer/multiplayer.module';
 import { HostingModule } from './hosting/hosting.module';
 import { BetaModule } from './beta/beta.module';
+import { RankingModule } from './ranking/ranking.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { BetaModule } from './beta/beta.module';
     MultiplayerModule,
     HostingModule,
     BetaModule,
+    RankingModule,
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,

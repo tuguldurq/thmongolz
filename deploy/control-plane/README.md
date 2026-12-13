@@ -153,6 +153,7 @@ At minimum, set:
 NODE_ENV=production
 PUBLIC_BASE_URL=https://api.example.com
 PUBLIC_APP_URL=https://app.example.com
+SESSION_COOKIE_SECURE=true
 JWT_SECRET=<generated-jwt-secret>
 POSTGRES_PASSWORD=<generated-postgres-password>
 REDIS_PASSWORD=<generated-redis-password>

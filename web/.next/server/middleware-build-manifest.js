@@ -7,9 +7,9 @@ globalThis.__BUILD_MANIFEST = {
     "static/chunks/0cz1d0mv5g_q7.js"
   ],
   "lowPriorityFiles": [
-    "static/ZfdtKuCoXHO5Kh3wxE-6n/_buildManifest.js",
-    "static/ZfdtKuCoXHO5Kh3wxE-6n/_ssgManifest.js",
-    "static/ZfdtKuCoXHO5Kh3wxE-6n/_clientMiddlewareManifest.js"
+    "static/u82501m1xowqPbnFeq1j8/_buildManifest.js",
+    "static/u82501m1xowqPbnFeq1j8/_ssgManifest.js",
+    "static/u82501m1xowqPbnFeq1j8/_clientMiddlewareManifest.js"
   ],
   "rootMainFiles": [
     "static/chunks/3b2e2hlmp0878.js",
@@ -53,6 +53,17 @@ globalThis.__BUILD_MANIFEST = {
         94553
       ]
     },
+    "/beta/page": {
+      "otherChunks": [
+        "static/chunks/3b2e2hlmp0878.js",
+        "static/chunks/2mq-pu4_mzyzw.js",
+        "static/chunks/2kditb2q_1a8m.js",
+        "static/chunks/3f59deov-4q1z.js"
+      ],
+      "runtimeModuleIds": [
+        94553
+      ]
+    },
     "/catalog/page": {
       "otherChunks": [
         "static/chunks/3b2e2hlmp0878.js",
@@ -86,6 +97,17 @@ globalThis.__BUILD_MANIFEST = {
         94553
       ]
     },
+    "/dashboard/feedback/page": {
+      "otherChunks": [
+        "static/chunks/3b2e2hlmp0878.js",
+        "static/chunks/2mq-pu4_mzyzw.js",
+        "static/chunks/2kditb2q_1a8m.js",
+        "static/chunks/3f59deov-4q1z.js"
+      ],
+      "runtimeModuleIds": [
+        94553
+      ]
+    },
     "/dashboard/games/page": {
       "otherChunks": [
         "static/chunks/3b2e2hlmp0878.js",
@@ -109,6 +131,17 @@ globalThis.__BUILD_MANIFEST = {
       ]
     },
     "/dashboard/games/new/page": {
+      "otherChunks": [
+        "static/chunks/3b2e2hlmp0878.js",
+        "static/chunks/2mq-pu4_mzyzw.js",
+        "static/chunks/2kditb2q_1a8m.js",
+        "static/chunks/3f59deov-4q1z.js"
+      ],
+      "runtimeModuleIds": [
+        94553
+      ]
+    },
+    "/dashboard/hosting/page": {
       "otherChunks": [
         "static/chunks/3b2e2hlmp0878.js",
         "static/chunks/2mq-pu4_mzyzw.js",
@@ -164,6 +197,17 @@ globalThis.__BUILD_MANIFEST = {
       ]
     },
     "/games/[id]/page": {
+      "otherChunks": [
+        "static/chunks/3b2e2hlmp0878.js",
+        "static/chunks/2mq-pu4_mzyzw.js",
+        "static/chunks/2kditb2q_1a8m.js",
+        "static/chunks/3f59deov-4q1z.js"
+      ],
+      "runtimeModuleIds": [
+        94553
+      ]
+    },
+    "/games/[id]/play/page": {
       "otherChunks": [
         "static/chunks/3b2e2hlmp0878.js",
         "static/chunks/2mq-pu4_mzyzw.js",
