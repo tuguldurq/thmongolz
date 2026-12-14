@@ -16,13 +16,7 @@ import { AuthenticatedPrincipal } from '../auth/auth.types';
 import { LobbyService } from './lobby.service';
 import { MatchmakingService } from './matchmaking.service';
 import { Idempotent } from '../common/idempotency/idempotency.interceptor';
-import {
-  CreateLobbyDto,
-  JoinLobbyDto,
-  JoinQueueDto,
-  LobbyProgressDto,
-  LobbyReadyDto,
-} from './multiplayer.dto';
+import { CreateLobbyDto, JoinLobbyDto, JoinQueueDto, LobbyReadyDto } from './multiplayer.dto';
 
 @Controller({ version: '1' })
 @UseGuards(AuthGuard)
@@ -74,23 +68,6 @@ export class MultiplayerController {
     @CurrentPrincipal() principal: AuthenticatedPrincipal,
   ) {
     return this.lobbies.leave(lobbyId, principal.accountId);
-  }
-
-  @Post('lobbies/:lobbyId/start')
-  start(
-    @Param('lobbyId', ParseUUIDPipe) lobbyId: string,
-    @CurrentPrincipal() principal: AuthenticatedPrincipal,
-  ) {
-    return this.lobbies.start(lobbyId, principal.accountId);
-  }
-
-  @Patch('lobbies/:lobbyId/members/me/progress')
-  progress(
-    @Param('lobbyId', ParseUUIDPipe) lobbyId: string,
-    @CurrentPrincipal() principal: AuthenticatedPrincipal,
-    @Body() dto: LobbyProgressDto,
-  ) {
-    return this.lobbies.progress(lobbyId, principal.accountId, dto);
   }
 
   @Post('matchmaking/tickets')

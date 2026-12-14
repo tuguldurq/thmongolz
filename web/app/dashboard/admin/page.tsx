@@ -32,20 +32,63 @@ interface BetaApplication {
   createdAt: string;
 }
 
+interface GameCategory {
+  id: string;
+  name: string;
+  slug: string;
+  active: boolean;
+}
+
 export default function AdminPage() {
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [finance, setFinance] = useState<FinanceAudit[]>([]);
   const [applications, setApplications] = useState<BetaApplication[]>([]);
+  const [categories, setCategories] = useState<GameCategory[]>([]);
+  const [categoryDraft, setCategoryDraft] = useState({ name: '', slug: '', active: true });
 
   useEffect(() => {
-    void api<Approval[]>('admin/publishing/approvals')
-      .then(setApprovals)
+    void Promise.all([
+      api<Approval[]>('admin/publishing/approvals'),
+      api<GameCategory[]>('admin/categories'),
+    ])
+      .then(([pendingApprovals, managedCategories]) => {
+        setApprovals(pendingApprovals);
+        setCategories(managedCategories);
+      })
       .catch((cause: unknown) =>
         setError(cause instanceof Error ? cause.message : 'Unable to load approvals'),
       );
   }, []);
+
+  async function createCategory(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    try {
+      const created = await api<GameCategory>('admin/categories', {
+        method: 'POST',
+        body: body(categoryDraft),
+      });
+      setCategories((current) =>
+        [...current, created].sort((a, b) => a.name.localeCompare(b.name)),
+      );
+      setCategoryDraft({ name: '', slug: '', active: true });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to create category');
+    }
+  }
+
+  async function updateCategory(category: GameCategory) {
+    try {
+      const updated = await api<GameCategory>(`admin/categories/${category.id}`, {
+        method: 'PATCH',
+        body: body(category),
+      });
+      setCategories((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to update category');
+    }
+  }
 
   async function loadApplications() {
     setError('');
@@ -133,6 +176,97 @@ export default function AdminPage() {
         </div>
       </div>
       {error && <div className="notice error">{error}</div>}
+      <div className="dashboard-section-title">
+        <h2>Game categories</h2>
+        <span className="muted">Only active categories can be assigned to games.</span>
+      </div>
+      <section className="panel category-manager">
+        <form className="category-create" onSubmit={createCategory}>
+          <label>
+            Category name
+            <input
+              value={categoryDraft.name}
+              onChange={(event) =>
+                setCategoryDraft((current) => ({
+                  ...current,
+                  name: event.target.value,
+                  slug:
+                    current.slug ||
+                    event.target.value
+                      .toLowerCase()
+                      .trim()
+                      .replace(/[^a-z0-9]+/g, '-'),
+                }))
+              }
+              minLength={2}
+              maxLength={64}
+              required
+              placeholder="Racing"
+            />
+          </label>
+          <label>
+            Slug
+            <input
+              value={categoryDraft.slug}
+              onChange={(event) =>
+                setCategoryDraft((current) => ({ ...current, slug: event.target.value }))
+              }
+              pattern="[a-z0-9-]+"
+              minLength={2}
+              maxLength={48}
+              required
+              placeholder="racing"
+            />
+          </label>
+          <button className="button">Create category</button>
+        </form>
+        <div className="category-admin-list">
+          {categories.map((category) => (
+            <div className="category-admin-row" key={category.id}>
+              <input
+                aria-label={`${category.name} category name`}
+                value={category.name}
+                onChange={(event) =>
+                  setCategories((current) =>
+                    current.map((item) =>
+                      item.id === category.id ? { ...item, name: event.target.value } : item,
+                    ),
+                  )
+                }
+              />
+              <input
+                aria-label={`${category.name} category slug`}
+                value={category.slug}
+                onChange={(event) =>
+                  setCategories((current) =>
+                    current.map((item) =>
+                      item.id === category.id ? { ...item, slug: event.target.value } : item,
+                    ),
+                  )
+                }
+              />
+              <label className="category-active">
+                <input
+                  type="checkbox"
+                  checked={category.active}
+                  onChange={(event) =>
+                    setCategories((current) =>
+                      current.map((item) =>
+                        item.id === category.id ? { ...item, active: event.target.checked } : item,
+                      ),
+                    )
+                  }
+                />
+                Active
+              </label>
+              <button className="button secondary" onClick={() => updateCategory(category)}>
+                Save
+              </button>
+            </div>
+          ))}
+          {!categories.length && <p className="muted">No game categories have been created.</p>}
+        </div>
+      </section>
       <div className="panel table-panel">
         <table className="data-table">
           <thead>

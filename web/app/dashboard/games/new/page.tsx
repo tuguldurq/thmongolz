@@ -7,15 +7,25 @@ import { FormEvent, useEffect, useState } from 'react';
 import { api, body } from '@/lib/api';
 import { Game, Studio } from '@/lib/types';
 
+interface GameCategory {
+  id: string;
+  name: string;
+  slug: string;
+}
+
 export default function NewGamePage() {
   const router = useRouter();
   const [studios, setStudios] = useState<Studio[]>([]);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const [categories, setCategories] = useState<GameCategory[]>([]);
 
   useEffect(() => {
-    void api<Studio[]>('studios')
-      .then(setStudios)
+    void Promise.all([api<Studio[]>('studios'), api<GameCategory[]>('catalog/categories')])
+      .then(([availableStudios, availableCategories]) => {
+        setStudios(availableStudios);
+        setCategories(availableCategories);
+      })
       .catch(() => setError('Unable to load studios'));
   }, []);
 
@@ -116,7 +126,16 @@ export default function NewGamePage() {
           </label>
           <label>
             Category
-            <input name="category" maxLength={64} placeholder="strategy" />
+            <select name="category" defaultValue="" required>
+              <option value="" disabled>
+                Select an approved category
+              </option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.name}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
         <label>

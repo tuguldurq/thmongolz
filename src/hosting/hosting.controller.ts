@@ -10,10 +10,11 @@ import {
   Put,
   Query,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Request } from 'express';
+import { Request, Response } from 'express';
 import { CurrentPrincipal } from '../auth/auth.decorators';
 import { AuthGuard } from '../auth/auth.guard';
 import { AuthenticatedPrincipal } from '../auth/auth.types';
@@ -38,6 +39,20 @@ export class HostingController {
   @Get('hosting/plans')
   plans() {
     return this.hosting.plans();
+  }
+
+  @Get('runtime/:launchId/:token/*assetPath')
+  async runtimeAsset(
+    @Param('launchId', ParseUUIDPipe) launchId: string,
+    @Param('token') token: string,
+    @Param('assetPath') assetPath: string[],
+    @Res() response: Response,
+  ): Promise<void> {
+    const asset = await this.hosting.runtimeAsset(launchId, token, assetPath.join('/'));
+    response.type(asset.mediaType ?? 'application/octet-stream');
+    response.setHeader('Cache-Control', 'private, no-store');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.end(asset.contents);
   }
 
   @Get('studios/:studioId/hosting/subscription')

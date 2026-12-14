@@ -1,18 +1,5 @@
 [
   {
-    "route": "/games/[id]/play",
-    "firstLoadUncompressedJsBytes": 484904,
-    "firstLoadChunkPaths": [
-      ".next/static/chunks/3y_3f2foi8s2i.js",
-      ".next/static/chunks/21zfnkusoup4a.js",
-      ".next/static/chunks/3b2e2hlmp0878.js",
-      ".next/static/chunks/2mq-pu4_mzyzw.js",
-      ".next/static/chunks/2kditb2q_1a8m.js",
-      ".next/static/chunks/3f59deov-4q1z.js",
-      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
-    ]
-  },
-  {
     "route": "/dashboard/hosting",
     "firstLoadUncompressedJsBytes": 483214,
     "firstLoadChunkPaths": [
@@ -152,6 +139,45 @@
     ]
   },
   {
+    "route": "/games/[id]",
+    "firstLoadUncompressedJsBytes": 474406,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/3_79ueqxdeika.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/2kditb2q_1a8m.js",
+      ".next/static/chunks/3f59deov-4q1z.js",
+      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
+    ]
+  },
+  {
+    "route": "/",
+    "firstLoadUncompressedJsBytes": 473905,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/0-ghqp_3kdt-w.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/2kditb2q_1a8m.js",
+      ".next/static/chunks/3f59deov-4q1z.js",
+      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
+    ]
+  },
+  {
+    "route": "/catalog",
+    "firstLoadUncompressedJsBytes": 473905,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/3y_3f2foi8s2i.js",
+      ".next/static/chunks/0-ghqp_3kdt-w.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/2kditb2q_1a8m.js",
+      ".next/static/chunks/3f59deov-4q1z.js",
+      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
+    ]
+  },
+  {
     "route": "/login",
     "firstLoadUncompressedJsBytes": 473751,
     "firstLoadChunkPaths": [
@@ -217,44 +243,7 @@
     ]
   },
   {
-    "route": "/games/[id]",
-    "firstLoadUncompressedJsBytes": 470700,
-    "firstLoadChunkPaths": [
-      ".next/static/chunks/3y_3f2foi8s2i.js",
-      ".next/static/chunks/3xnxhx5rg_yj8.js",
-      ".next/static/chunks/3b2e2hlmp0878.js",
-      ".next/static/chunks/2mq-pu4_mzyzw.js",
-      ".next/static/chunks/2kditb2q_1a8m.js",
-      ".next/static/chunks/3f59deov-4q1z.js",
-      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
-    ]
-  },
-  {
-    "route": "/",
-    "firstLoadUncompressedJsBytes": 470077,
-    "firstLoadChunkPaths": [
-      ".next/static/chunks/3y_3f2foi8s2i.js",
-      ".next/static/chunks/3b2e2hlmp0878.js",
-      ".next/static/chunks/2mq-pu4_mzyzw.js",
-      ".next/static/chunks/2kditb2q_1a8m.js",
-      ".next/static/chunks/3f59deov-4q1z.js",
-      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
-    ]
-  },
-  {
     "route": "/_not-found",
-    "firstLoadUncompressedJsBytes": 470077,
-    "firstLoadChunkPaths": [
-      ".next/static/chunks/3y_3f2foi8s2i.js",
-      ".next/static/chunks/3b2e2hlmp0878.js",
-      ".next/static/chunks/2mq-pu4_mzyzw.js",
-      ".next/static/chunks/2kditb2q_1a8m.js",
-      ".next/static/chunks/3f59deov-4q1z.js",
-      ".next/static/chunks/turbopack-2lihmh2pdnr2x.js"
-    ]
-  },
-  {
-    "route": "/catalog",
     "firstLoadUncompressedJsBytes": 470077,
     "firstLoadChunkPaths": [
       ".next/static/chunks/3y_3f2foi8s2i.js",

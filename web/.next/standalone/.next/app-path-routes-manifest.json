@@ -22,7 +22,6 @@
   "/developers/page": "/developers",
   "/forgot-password/page": "/forgot-password",
   "/games/[id]/page": "/games/[id]",
-  "/games/[id]/play/page": "/games/[id]/play",
   "/login/page": "/login",
   "/page": "/",
   "/register/page": "/register",

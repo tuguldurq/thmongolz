@@ -22,7 +22,6 @@
   "/developers/page": "app/developers/page.js",
   "/forgot-password/page": "app/forgot-password/page.js",
   "/games/[id]/page": "app/games/[id]/page.js",
-  "/games/[id]/play/page": "app/games/[id]/play/page.js",
   "/login/page": "app/login/page.js",
   "/page": "app/page.js",
   "/register/page": "app/register/page.js",

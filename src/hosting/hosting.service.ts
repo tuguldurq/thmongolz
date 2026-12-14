@@ -7,9 +7,11 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { unzipSync } from 'fflate';
 import { Environment } from '../config/env';
 import { DatabaseService } from '../infrastructure/database.service';
 import { PackageManifest } from '../publishing/package-manifest';
+import { PackageStorageService } from '../publishing/package-storage.service';
 import { StudioAccessService } from '../studios/studio-access.service';
 import { HostingResourceProfile } from './hosting.types';
 import {
@@ -60,6 +62,7 @@ export class HostingService {
   constructor(
     private readonly database: DatabaseService,
     private readonly access: StudioAccessService,
+    @Optional() private readonly packageStorage?: PackageStorageService,
     @Optional() private readonly config?: ConfigService<Environment, true>,
   ) {}
 
@@ -235,6 +238,67 @@ export class HostingService {
       token,
       expiresIn: 600,
       download: runtimeKind === 'DOWNLOADABLE',
+      launchUrl:
+        runtimeKind === 'BROWSER'
+          ? `/api/backend/runtime/${row.id}/${token}/${game.manifest.entrypoint}`
+          : null,
+    };
+  }
+
+  async runtimeAsset(launchId: string, token: string, requestedPath: string) {
+    if (!this.packageStorage) throw new NotFoundException('Runtime package storage is unavailable');
+    const result = await this.database.query<{
+      package_key: string;
+      manifest: PackageManifest;
+      launch_token_hash: string;
+      expires_at: Date;
+      runtime_kind: string;
+      game_id: string;
+      account_id: string;
+    }>(
+      `SELECT gv.package_key, gv.manifest, rl.launch_token_hash, rl.expires_at, rl.runtime_kind,
+              rl.game_id, rl.account_id
+       FROM runtime_launches rl
+       JOIN game_versions gv ON gv.id = rl.game_version_id
+       WHERE rl.id = $1`,
+      [launchId],
+    );
+    const row = result.rows[0];
+    if (
+      !row?.package_key ||
+      row.runtime_kind !== 'BROWSER' ||
+      row.expires_at <= new Date() ||
+      row.launch_token_hash !== createHash('sha256').update(token).digest('hex')
+    ) {
+      throw new NotFoundException('Runtime launch not found');
+    }
+
+    const requested = requestedPath.replace(/^\/+/, '');
+    if (requested === 'platform-config.json') {
+      return {
+        contents: Buffer.from(
+          JSON.stringify({
+            gameId: row.game_id,
+            version: row.manifest.version,
+            apiBase: '/api/backend',
+            ranked: true,
+          }),
+        ),
+        mediaType: 'application/json',
+      };
+    }
+    if (
+      requested.includes('..') ||
+      !row.manifest.artifacts.some((artifact) => artifact.path === requested)
+    ) {
+      throw new NotFoundException('Runtime asset not found');
+    }
+    const archive = unzipSync(await this.packageStorage.read(row.package_key));
+    const asset = archive[requested];
+    if (!asset) throw new NotFoundException('Runtime asset not found');
+    return {
+      contents: Buffer.from(asset),
+      mediaType: row.manifest.artifacts.find((artifact) => artifact.path === requested)?.mediaType,
     };
   }
 

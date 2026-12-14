@@ -55,26 +55,6 @@ export class LobbyReadyDto {
   ready!: boolean;
 }
 
-export class LobbyProgressDto {
-  @IsInt()
-  @Min(0)
-  score!: number;
-
-  @IsInt()
-  @Min(0)
-  lines!: number;
-
-  @IsInt()
-  @Min(1)
-  level!: number;
-
-  @IsArray()
-  board!: number[][];
-
-  @IsBoolean()
-  finished!: boolean;
-}
-
 export class JoinQueueDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

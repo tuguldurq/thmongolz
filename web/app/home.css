@@ -57,6 +57,10 @@ body:has(.home-page) .site-footer {
   margin-left: 72px;
   min-width: 0;
   padding: 28px 42px 42px;
+  transition: margin-left 180ms ease;
+}
+body.launcher-sidebar-expanded .home-content {
+  margin-left: 220px;
 }
 .home-toolbar {
   align-items: center;
@@ -174,6 +178,9 @@ body:has(.home-page) .site-footer {
     margin-left: 58px;
     padding: 22px 18px 32px;
   }
+  body.launcher-sidebar-expanded .home-content {
+    margin-left: 200px;
+  }
   .home-toolbar {
     align-items: flex-start;
     margin-bottom: 28px;
@@ -195,5 +202,8 @@ body:has(.home-page) .site-footer {
   .home-content {
     margin-left: 0;
     padding-top: 88px;
+  }
+  body.launcher-sidebar-expanded .home-content {
+    margin-left: 0;
   }
 }

@@ -20,6 +20,7 @@ async function proxy(request: NextRequest, path: string[]): Promise<NextResponse
   };
   const publicRequest =
     (path[0] === 'catalog' && request.method === 'GET') ||
+    (path[0] === 'runtime' && request.method === 'GET') ||
     (path[0] === 'games' && path[2] === 'leaderboard' && request.method === 'GET') ||
     (path[0] === 'launch' && request.method === 'GET') ||
     (path[0] === 'beta' && path[1] === 'applications' && request.method === 'POST');

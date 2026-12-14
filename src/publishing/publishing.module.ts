@@ -10,6 +10,8 @@ import { PackageScannerService } from './package-scanner.service';
 import { PackageStorageService } from './package-storage.service';
 import { CatalogController, PublishingController } from './publishing.controller';
 import { PublishingService } from './publishing.service';
+import { CategoryCatalogController, AdminCategoryController } from './category.controller';
+import { CategoryService } from './category.service';
 
 @Module({
   imports: [
@@ -28,7 +30,19 @@ import { PublishingService } from './publishing.service';
       }),
     }),
   ],
-  controllers: [PublishingController, CatalogController],
-  providers: [PublishingService, PackageStorageService, PackageScannerService, AuditService],
+  controllers: [
+    PublishingController,
+    CatalogController,
+    CategoryCatalogController,
+    AdminCategoryController,
+  ],
+  providers: [
+    PublishingService,
+    PackageStorageService,
+    PackageScannerService,
+    AuditService,
+    CategoryService,
+  ],
+  exports: [PackageStorageService],
 })
 export class PublishingModule {}

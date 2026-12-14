@@ -72,14 +72,6 @@
         "nxtPid": "nxtPid"
       },
       "namedRegex": "^/games/(?<nxtPid>[^/]+?)(?:/)?$"
-    },
-    {
-      "page": "/games/[id]/play",
-      "regex": "^/games/([^/]+?)/play(?:/)?$",
-      "routeKeys": {
-        "nxtPid": "nxtPid"
-      },
-      "namedRegex": "^/games/(?<nxtPid>[^/]+?)/play(?:/)?$"
     }
   ],
   "staticRoutes": [

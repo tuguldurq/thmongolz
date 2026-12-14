@@ -79,64 +79,6 @@
   font-size: 0.75rem;
   padding: 0.4rem 0.7rem;
 }
-.detail-leaderboard {
-  margin-top: 3rem;
-  overflow: hidden;
-  padding: 1.25rem;
-}
-.leaderboard-heading {
-  align-items: end;
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 1rem;
-}
-.leaderboard-heading h2 {
-  font-size: 1.65rem;
-  margin: 0.3rem 0 0;
-}
-.leaderboard-heading > span {
-  color: var(--muted);
-  font-size: 0.72rem;
-}
-.leaderboard-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.leaderboard-list li {
-  align-items: center;
-  border-top: 1px solid var(--line);
-  display: grid;
-  font-size: 0.8rem;
-  gap: 0.9rem;
-  grid-template-columns: 42px minmax(0, 1fr) auto 64px;
-  min-height: 64px;
-}
-.leaderboard-rank {
-  color: var(--acid);
-  font-weight: 800;
-}
-.leaderboard-list li > div {
-  display: grid;
-  gap: 0.2rem;
-  min-width: 0;
-}
-.leaderboard-list li > div span,
-.leaderboard-list li > span:last-child {
-  color: var(--muted);
-  font-size: 0.68rem;
-}
-.leaderboard-score {
-  font-size: 1rem;
-  font-weight: 800;
-}
-.leaderboard-empty {
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.85rem;
-  margin: 0;
-  padding: 1.25rem 0 0.25rem;
-}
 .launch-panel {
   align-self: start;
   display: grid;
@@ -168,6 +110,33 @@
   font-size: 0.78rem;
   gap: 0.5rem;
   text-transform: capitalize;
+}
+.game-launch-control {
+  display: grid;
+  gap: 0.6rem;
+}
+.game-launch-control .button {
+  width: 100%;
+}
+.launch-message {
+  color: var(--muted);
+  font-size: 0.72rem;
+  margin: 0;
+}
+.launch-message a {
+  color: var(--acid);
+  text-decoration: underline;
+}
+.launch-message.error {
+  color: #ff9aa5;
+}
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 @media (max-width: 760px) {
   .detail-art {

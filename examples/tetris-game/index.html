@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080b12" />
+    <meta
+      name="description"
+      content="Independent falling-block puzzle game for The Mongolz platform."
+    />
+    <title>Tetris — Independent Browser Game</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="game-header">
+        <a class="brand" href="./" aria-label="Restart Tetris">
+          <span>MZ</span>
+          <div>
+            <small>THE MONGOLZ</small>
+            <strong>TETRIS</strong>
+          </div>
+        </a>
+        <div class="header-actions">
+          <button id="pause-button" class="icon-button" type="button">Pause</button>
+          <button id="restart-button" class="icon-button" type="button">Restart</button>
+        </div>
+      </header>
+
+      <section class="game-layout">
+        <aside class="side-panel left-panel">
+          <div class="stat-card">
+            <span>Score</span>
+            <strong id="score">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Level</span>
+            <strong id="level">1</strong>
+          </div>
+          <div class="stat-card">
+            <span>Lines</span>
+            <strong id="lines">0</strong>
+          </div>
+          <div class="piece-card">
+            <span>Hold</span>
+            <canvas id="hold-canvas" width="120" height="90" aria-label="Held piece"></canvas>
+            <small>Shift / C</small>
+          </div>
+        </aside>
+
+        <div class="board-wrap">
+          <canvas id="board" width="300" height="600" aria-label="Tetris board"></canvas>
+          <div id="game-overlay" class="game-overlay">
+            <span id="overlay-label">READY?</span>
+            <strong id="overlay-title">Stack. Clear. Survive.</strong>
+            <p id="overlay-copy">Use the arrow keys or touch controls to play.</p>
+            <button id="start-button" class="primary-button" type="button">Start game</button>
+          </div>
+        </div>
+
+        <aside class="side-panel right-panel">
+          <div class="piece-card next-card">
+            <span>Next</span>
+            <canvas id="next-canvas" width="120" height="240" aria-label="Upcoming pieces"></canvas>
+          </div>
+          <div class="controls-card">
+            <span>Controls</span>
+            <dl>
+              <div>
+                <dt>Move</dt>
+                <dd>← →</dd>
+              </div>
+              <div>
+                <dt>Rotate</dt>
+                <dd>↑ / X</dd>
+              </div>
+              <div>
+                <dt>Soft drop</dt>
+                <dd>↓</dd>
+              </div>
+              <div>
+                <dt>Hard drop</dt>
+                <dd>Space</dd>
+              </div>
+              <div>
+                <dt>Hold</dt>
+                <dd>Shift / C</dd>
+              </div>
+              <div>
+                <dt>Pause</dt>
+                <dd>P / Esc</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="leaderboard-card">
+            <span>Leaderboard</span>
+            <ol id="leaderboard-list">
+              <li class="muted">Loading rankings…</li>
+            </ol>
+          </div>
+        </aside>
+      </section>
+
+      <section class="touch-controls" aria-label="Touch controls">
+        <button data-action="left" aria-label="Move left">←</button>
+        <button data-action="rotate" aria-label="Rotate">↻</button>
+        <button data-action="right" aria-label="Move right">→</button>
+        <button data-action="down" aria-label="Soft drop">↓</button>
+        <button data-action="hold" aria-label="Hold piece">Hold</button>
+        <button data-action="drop" aria-label="Hard drop">Drop</button>
+      </section>
+      <p id="status" class="sr-only" aria-live="polite"></p>
+    </main>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>

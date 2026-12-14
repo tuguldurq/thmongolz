@@ -11,6 +11,7 @@ import { AuditService } from '../common/audit/audit.service';
 import { DatabaseService } from '../infrastructure/database.service';
 import { StudioAccessService } from '../studios/studio-access.service';
 import { PackageManifest, parsePackageManifest } from './package-manifest';
+import { CategoryService } from './category.service';
 import { PackageScannerService } from './package-scanner.service';
 import { PackageStorageService } from './package-storage.service';
 import {
@@ -62,10 +63,12 @@ export class PublishingService {
     private readonly storage: PackageStorageService,
     private readonly scanner: PackageScannerService,
     private readonly audit: AuditService,
+    private readonly categories: CategoryService,
   ) {}
 
   async createGame(studioId: string, accountId: string, dto: CreateGameDto): Promise<unknown> {
     await this.studioAccess.requireRole(studioId, accountId, 'DEVELOPER');
+    await this.categories.requireActive(dto.category);
     try {
       const result = await this.database.query<GameRow>(
         `INSERT INTO games
@@ -111,6 +114,7 @@ export class PublishingService {
     dto: UpdateGameDto,
   ): Promise<unknown> {
     const game = await this.requireGame(gameId, studioId);
+    if (dto.category !== undefined) await this.categories.requireActive(dto.category);
     await this.studioAccess.requireRole(game.studio_id, accountId, 'DEVELOPER');
     if (game.status === 'SUSPENDED' || game.status === 'ARCHIVED') {
       throw new ConflictException('Game cannot be edited in its current state');
